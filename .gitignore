@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.ipynb_checkpoints/
+
+# Environment / secrets
+.env
+*.key
+
+# Data & model artifacts (never commit raw audio or weights)
+data/**/*.wav
+data/**/*.flac
+data/**/*.mp3
+data/raw/
+models/
+checkpoints/
+runs/
+*.pt
+*.ckpt
+*.safetensors
+
+# Local tooling
+.claude/
+.vscode/
+.DS_Store
