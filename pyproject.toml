@@ -1,0 +1,52 @@
+[project]
+name = "bhashameet"
+version = "0.1.0"
+description = "Speaker-aware multilingual meeting intelligence for Indian languages"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    # Core (PyTorch CUDA 12.6 builds; verified on driver 550.67 / 8x A6000)
+    "torch==2.11.*",
+    "torchaudio==2.11.*",
+    "torchcodec>=0.12",  # audio decoding for pyannote 4; cu126 build from PyTorch index
+    "transformers>=5",
+    "accelerate",
+    "datasets",
+    "huggingface_hub",
+    "soundfile",
+    "librosa",
+    "pydantic",
+    "pandas",
+    "pyyaml",
+    "tqdm",
+    # VAD
+    "silero-vad",
+    # Evaluation
+    "jiwer",
+    "meeteval",
+    "pyannote.metrics",
+    "sacrebleu",
+    "indic-nlp-library",
+]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+diar = ["pyannote.audio>=4"]
+
+# COMET (unbabel-comet) pins transformers<5 and torchmetrics<0.11, so it is not a
+# project dependency. Run it in an isolated tool env:
+#   uvx --from unbabel-comet==2.2.7 comet-score -s src.txt -t mt.txt -r ref.txt
+
+[tool.uv]
+default-groups = ["dev", "diar"]
+environments = ["sys_platform == 'linux'"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu126" }
+torchaudio = { index = "pytorch-cu126" }
+torchcodec = { index = "pytorch-cu126" }
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true

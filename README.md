@@ -8,6 +8,17 @@ BhashaMeet transcribes, attributes, translates and analyses meetings where peopl
 
 **Status:** Stage 1 (building the MVP).
 
+## Setup
+Requires [uv](https://docs.astral.sh/uv/) and an NVIDIA GPU (tested: RTX A6000, driver 550, CUDA 12.6 wheels).
+```bash
+uv sync                      # creates .venv from uv.lock (Python 3.11, PyTorch 2.11 cu126)
+uv run python -c "import torch; print(torch.cuda.device_count())"
+```
+COMET is kept out of the main environment because its dependency pins conflict. Run it in an isolated tool environment:
+```bash
+uvx --from unbabel-comet==2.2.7 comet-score -s src.txt -t mt.txt -r ref.txt
+```
+
 ## Sections (to be filled in as the project progresses)
 1. Problem
 2. Why Indian multilingual meetings?
