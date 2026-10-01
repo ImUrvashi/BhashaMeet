@@ -25,3 +25,6 @@ runs/
 .claude/
 .vscode/
 .DS_Store
+
+# Private docs (plans, research notes, walkthrough)
+docs/
