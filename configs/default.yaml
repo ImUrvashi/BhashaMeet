@@ -1,0 +1,16 @@
+# Default BhashaMeet config. Override any value with: bhashameet --set models.asr=<name> ...
+# Set BHASHAMEET_DATA to a large disk (e.g. /data/<user>/bhashameet); defaults to ./workdir.
+seed: 42
+languages: [hi, kn, en]
+
+paths:
+  data_root: ${BHASHAMEET_DATA:-./workdir}
+  runs_dir: ${BHASHAMEET_DATA:-./workdir}/runs
+
+# Filled in as each stage is built (W1: asr, W2: diarization, W3: translation, W4: llm).
+models:
+  vad: null
+  diarization: null
+  asr: null
+  translation: null
+  llm: null

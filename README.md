@@ -12,7 +12,9 @@ BhashaMeet transcribes, attributes, translates and analyses meetings where peopl
 Requires [uv](https://docs.astral.sh/uv/) and an NVIDIA GPU (tested: RTX A6000, driver 550, CUDA 12.6 wheels).
 ```bash
 uv sync                      # creates .venv from uv.lock (Python 3.11, PyTorch 2.11 cu126)
-uv run python -c "import torch; print(torch.cuda.device_count())"
+export BHASHAMEET_DATA=/path/to/large/disk   # stage outputs go to $BHASHAMEET_DATA/runs
+uv run bhashameet info                       # environment, GPUs, config hash
+uv run pytest
 ```
 COMET is kept out of the main environment because its dependency pins conflict. Run it in an isolated tool environment:
 ```bash
@@ -33,18 +35,17 @@ uvx --from unbabel-comet==2.2.7 comet-score -s src.txt -t mt.txt -r ref.txt
 
 ## Repository layout
 ```
-asr/                   Indic ASR (IndicConformer / IndicWhisper / Whisper baselines)
-diarization/           Speaker diarization (pyannote)
-translation/           IndicTrans2 and Indic-Translate
-meeting_intelligence/  Decisions, actions, questions, disagreements
-evaluation/            WER/CER/LLM-WER, DER/cpWER/WDER, COMET, Semantic Fidelity
-streaming/             Real-time pipeline
-frontend/              Demo UI
-experiments/           Ablation configs
-results/               JSON results and tables
-data/                  Manifests (no raw audio committed)
-architecture/          Diagrams
-docs/                  Private notes (not tracked)
+src/bhashameet/
+  schemas.py             Stage data contracts (pydantic): utterances, translations, meaning units, ...
+  config.py              YAML config + overrides + experiment hash
+  store.py               Stage outputs: runs/<config_hash>/<meeting_id>/<stage>.json
+  cli.py                 `bhashameet` command
+  asr/ diarization/ translation/ meeting_intelligence/ evaluation/ streaming/
+configs/                 Experiment configs (default.yaml)
+tests/                   pytest suite
+experiments/ results/    Ablation configs, JSON results
+data/ architecture/      Data manifests (no raw audio), diagrams
+frontend/                Demo UI
 ```
 
 ## Builds on

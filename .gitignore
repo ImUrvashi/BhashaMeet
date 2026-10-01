@@ -28,3 +28,6 @@ runs/
 
 # Private docs (plans, research notes, walkthrough)
 docs/
+
+# Default local work dir (when BHASHAMEET_DATA is unset)
+workdir/
