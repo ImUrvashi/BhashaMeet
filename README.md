@@ -6,7 +6,7 @@ BhashaMeet transcribes, attributes, translates and analyses meetings where peopl
 
 > **Research question:** Where do meeting-critical commitments, hedges, negations and disagreements get lost as code-mixed Indian-language meetings pass through diarization → ASR → translation → LLM summaries, and do standard metrics notice?
 
-**Status:** Stage 1 (building the MVP). See the [master plan](docs/PROJECT_PLAN.md) and [related work](docs/related_work.md).
+**Status:** Stage 1 (building the MVP).
 
 ## Sections (to be filled in as the project progresses)
 1. Problem
@@ -33,7 +33,7 @@ experiments/           Ablation configs
 results/               JSON results and tables
 data/                  Manifests (no raw audio committed)
 architecture/          Diagrams
-docs/                  Plan, protocols, guidelines, log
+docs/                  Private notes (not tracked)
 ```
 
 ## Builds on
