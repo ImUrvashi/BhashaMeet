@@ -42,7 +42,7 @@ LANGUAGES = {
 CONDITIONS = {"Near field": "nf", "Far field": "ff", "In the wild": "itw"}
 
 _TAG = re.compile(r"\[[^\]]*\]|<[^>]*>")
-_GLOSSED = re.compile(r"(\S+?)\(([^()]+)\)")  # native(gloss)
+_GLOSSED = re.compile(r"(\S+?)\s*\(([^()]+)\)")  # native(gloss) or native (gloss): 56% have a space
 _GLOSS = re.compile(r"\(([^()]+)\)")
 _LATIN = re.compile(r"[A-Za-z]")
 _SPACES = re.compile(r"\s+")

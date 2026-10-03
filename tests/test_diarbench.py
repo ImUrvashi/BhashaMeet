@@ -22,6 +22,12 @@ def test_native_and_normalized_views():
     assert to_normalized(RAW) == "हमने exactly 2000 किया।"
 
 
+def test_gloss_with_space_before_parenthesis():
+    # 56% of DiarBench glosses are written "word (gloss)"; the native word must be replaced
+    assert to_normalized("हैं, सर (sir)? दिल्ली (Delhi) चलें") == "हैं, sir? Delhi चलें"
+    assert to_native("सर (sir) जी") == "सर जी"
+
+
 def test_kannada_suffix_gloss():
     assert to_normalized("ನಾಲ್ಕರಲ್ಲಿ(4-ರಲ್ಲಿ) ಬನ್ನಿ") == "4-ರಲ್ಲಿ ಬನ್ನಿ"
 
