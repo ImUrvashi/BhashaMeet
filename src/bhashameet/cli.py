@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import platform
 from importlib.metadata import version
 from pathlib import Path
@@ -47,6 +48,18 @@ def _cmd_prepare_diarbench(args: argparse.Namespace) -> None:
     print(f"references: {cfg.paths.data_root / 'references' / diarbench.REFERENCE_ID}")
 
 
+def _cmd_split(args: argparse.Namespace) -> None:
+    from bhashameet.data.split import make_split, write_split
+
+    cfg = load_config(args.config, args.set)
+    with args.manifest.open(encoding="utf-8") as f:
+        rows = [json.loads(line) for line in f]
+    split = make_split(rows, dev_frac=args.dev_frac, seed=cfg.seed)
+    write_split(split, args.out)
+    print(f"dev: {len(split['dev'])} clips / {len(split['dev_recordings'])} recordings")
+    print(f"test: {len(split['test'])} clips -> {args.out}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="bhashameet", description=__doc__)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
@@ -62,6 +75,11 @@ def main(argv: list[str] | None = None) -> None:
     prep.add_argument("--langs", nargs="+", default=["hi", "kn"])
     prep.add_argument("--manifest", type=Path, default=Path("data/manifests/diarbench.jsonl"))
     prep.set_defaults(func=_cmd_prepare_diarbench)
+    split = sub.add_parser("split", help="make the dev/test split (by recording)")
+    split.add_argument("--manifest", type=Path, default=Path("data/manifests/diarbench.jsonl"))
+    split.add_argument("--out", type=Path, default=Path("data/manifests/diarbench_split.json"))
+    split.add_argument("--dev-frac", type=float, default=0.2)
+    split.set_defaults(func=_cmd_split)
     args = parser.parse_args(argv)
     args.func(args)
 
