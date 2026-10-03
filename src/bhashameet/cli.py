@@ -32,6 +32,21 @@ def _cmd_info(args: argparse.Namespace) -> None:
     print(f"runs_dir    {cfg.paths.runs_dir}")
 
 
+def _cmd_prepare_diarbench(args: argparse.Namespace) -> None:
+    from bhashameet.data import diarbench
+
+    cfg = load_config(args.config, args.set)
+    rows = []
+    for lang in args.langs:
+        lang_rows = diarbench.prepare(lang, cfg.paths.data_root)
+        hours = sum(r["duration_s"] for r in lang_rows) / 3600
+        print(f"{lang}: {len(lang_rows)} clips, {hours:.2f} h")
+        rows += lang_rows
+    diarbench.write_manifest(rows, args.manifest)
+    print(f"manifest: {args.manifest} ({len(rows)} rows)")
+    print(f"references: {cfg.paths.data_root / 'references' / diarbench.REFERENCE_ID}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="bhashameet", description=__doc__)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
@@ -43,6 +58,10 @@ def main(argv: list[str] | None = None) -> None:
         func=_cmd_config
     )
     sub.add_parser("info", help="show environment, GPUs and config").set_defaults(func=_cmd_info)
+    prep = sub.add_parser("prepare-diarbench", help="download Indic DiarBench, write gold refs")
+    prep.add_argument("--langs", nargs="+", default=["hi", "kn"])
+    prep.add_argument("--manifest", type=Path, default=Path("data/manifests/diarbench.jsonl"))
+    prep.set_defaults(func=_cmd_prepare_diarbench)
     args = parser.parse_args(argv)
     args.func(args)
 
