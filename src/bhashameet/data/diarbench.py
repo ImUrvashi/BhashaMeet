@@ -167,3 +167,23 @@ def write_manifest(rows: list[dict], path: Path) -> None:
     with path.open("w", encoding="utf-8") as f:
         for row in sorted(rows, key=lambda r: r["sample_id"]):
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def load_references(
+    data_root: Path, rows: list[dict]
+) -> tuple[dict[str, dict[str, str]], dict[str, dict[str, str]]]:
+    """Gold references for scoring: (utt_id -> {format: text}, utt_id -> metadata)."""
+    store = RunStore(data_root / "references", REFERENCE_ID)
+    refs, meta = {}, {}
+    for row in rows:
+        doc = store.read(row["sample_id"], TranscriptDoc)
+        for u in doc.utterances:
+            refs[u.utt_id] = {"native": to_native(u.text), "normalized": to_normalized(u.text)}
+            meta[u.utt_id] = {
+                "lang": u.lang,  # per utterance: "hi" or "hi-en" (code-mix group)
+                "clip_lang": row["lang"],
+                "condition": row["condition"],
+                "sample_id": row["sample_id"],
+                "recording_id": row["recording_id"],
+            }
+    return refs, meta
