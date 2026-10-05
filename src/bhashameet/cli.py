@@ -12,6 +12,8 @@ import yaml
 
 from bhashameet.config import DEFAULT_CONFIG, load_config
 
+MANIFESTS = Path("data/manifests")
+
 
 def _cmd_config(args: argparse.Namespace) -> None:
     cfg = load_config(args.config, args.set)
@@ -60,6 +62,89 @@ def _cmd_split(args: argparse.Namespace) -> None:
     print(f"test: {len(split['test'])} clips -> {args.out}")
 
 
+def _split_rows(args: argparse.Namespace) -> list[dict]:
+    from bhashameet.data.split import load_split
+
+    with args.manifest.open(encoding="utf-8") as f:
+        rows = [json.loads(line) for line in f]
+    keep = set(load_split(args.split_file)[args.split])
+    rows = [r for r in rows if r["sample_id"] in keep and r["lang"] in args.langs]
+    if args.limit:
+        rows = rows[: args.limit]
+    return rows
+
+
+def shard_rows(rows: list[dict], shard: str) -> list[dict]:
+    """'i/n' -> every n-th clip, longest first, so shards get similar amounts of audio."""
+    i, n = map(int, shard.split("/"))
+    if not 0 <= i < n:
+        raise SystemExit(f"bad shard {shard!r}: need 0 <= i < n")
+    ordered = sorted(rows, key=lambda r: (-r["duration_s"], r["sample_id"]))
+    return ordered[i::n]
+
+
+def _cmd_asr(args: argparse.Namespace) -> None:
+    from bhashameet.asr.models import load_asr
+    from bhashameet.asr.runner import transcribe_oracle_segments
+    from bhashameet.store import RunStore
+
+    cfg = load_config(args.config, args.set)
+    if not cfg.models.asr:
+        raise SystemExit("set the model: --set models.asr=<name>")
+    store = RunStore(cfg.paths.runs_dir, cfg.hash())
+    asr = load_asr(cfg.models.asr, args.device)
+    rows = shard_rows(_split_rows(args), args.shard)
+    timing = transcribe_oracle_segments(asr, rows, cfg.paths.data_root, store, force=args.force)
+    timing |= {"split": args.split, "device": args.device, "shard": args.shard}
+    tag = args.shard.replace("/", "of")
+    store.root.mkdir(parents=True, exist_ok=True)
+    (store.root / f"asr_timing_{args.split}_{tag}.json").write_text(json.dumps(timing, indent=1))
+    print(json.dumps(timing))
+
+
+def _cmd_score_asr(args: argparse.Namespace) -> None:
+    from bhashameet.asr.runner import load_hypotheses
+    from bhashameet.data.diarbench import load_references
+    from bhashameet.evaluation.asr_metrics import aggregate, score_utterances
+    from bhashameet.store import RunStore
+
+    cfg = load_config(args.config, args.set)
+    store = RunStore(cfg.paths.runs_dir, cfg.hash())
+    rows = _split_rows(args)
+    refs, meta = load_references(cfg.paths.data_root, rows)
+    scores = score_utterances(refs, load_hypotheses(store, [r["sample_id"] for r in rows]), meta)
+    tables = {
+        f"{fmt}/{'+'.join(by) or 'all'}": aggregate(scores, by=by, ref_format=fmt, seed=cfg.seed)
+        for fmt in ("min", "native", "normalized")
+        for by in ([], ["clip_lang"], ["clip_lang", "condition"], ["lang"])
+    }
+    shards = [json.loads(p.read_text()) for p in store.root.glob(f"asr_timing_{args.split}_*.json")]
+    audio_s, proc_s = sum(s["audio_s"] for s in shards), sum(s["proc_s"] for s in shards)
+    timing = {
+        "shards": shards,
+        "audio_s": audio_s,
+        "proc_s": proc_s,
+        "rtf": round(proc_s / audio_s, 4) if audio_s else None,
+    }
+    out = Path("results") / "asr" / f"{cfg.models.asr}_{cfg.hash()}_{args.split}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    result = {
+        "model": cfg.models.asr,
+        "config_hash": cfg.hash(),
+        "split": args.split,
+        "segmentation": "oracle",
+        "timing": timing,
+        "tables": {k: v.round(4).to_dict("records") for k, v in tables.items()},
+    }
+    out.write_text(json.dumps(result, indent=1, ensure_ascii=False))
+    cols = ["wer", "wer_lo", "wer_hi", "cer", "cer_lo", "cer_hi", "recordings", "ref_words"]
+    for key in ("min/clip_lang", "min/clip_lang+condition", "min/lang"):
+        df = tables[key]
+        df = df[[c for c in df.columns if c not in cols] + cols].round(3)
+        print(f"== {key}\n{df.to_string(index=False)}")
+    print(f"RTF: {timing.get('rtf')} -> {out}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="bhashameet", description=__doc__)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
@@ -80,6 +165,21 @@ def main(argv: list[str] | None = None) -> None:
     split.add_argument("--out", type=Path, default=Path("data/manifests/diarbench_split.json"))
     split.add_argument("--dev-frac", type=float, default=0.2)
     split.set_defaults(func=_cmd_split)
+    for name, func, help_ in (
+        ("asr", _cmd_asr, "run ASR on gold segments of a split"),
+        ("score-asr", _cmd_score_asr, "score stored ASR output (WER/CER + CIs)"),
+    ):
+        p = sub.add_parser(name, help=help_)
+        p.add_argument("--split", choices=["dev", "test"], default="dev")
+        p.add_argument("--langs", nargs="+", default=["hi", "kn"])
+        p.add_argument("--limit", type=int, default=0, help="first N clips only (smoke tests)")
+        p.add_argument("--manifest", type=Path, default=MANIFESTS / "diarbench.jsonl")
+        p.add_argument("--split-file", type=Path, default=MANIFESTS / "diarbench_split.json")
+        if name == "asr":
+            p.add_argument("--device", default="cuda:0")
+            p.add_argument("--shard", default="0/1", help="i/n: run every n-th clip (one per GPU)")
+            p.add_argument("--force", action="store_true", help="recompute cached outputs")
+        p.set_defaults(func=func)
     args = parser.parse_args(argv)
     args.func(args)
 

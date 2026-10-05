@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import zlib
 from collections.abc import Iterable, Mapping
 
 import jiwer
@@ -33,6 +34,19 @@ def _edit_counts(ref: list[str], hyp: list[str]) -> tuple[int, int, int]:
     return out.substitutions, out.deletions, out.insertions
 
 
+def compression_ratio(text: str) -> float:
+    """OpenAI Whisper's repetition check: raw bytes / zlib-compressed bytes."""
+    raw = text.encode("utf-8")
+    return len(raw) / len(zlib.compress(raw)) if raw else 0.0
+
+
+def is_hallucination(ref_words: int, hyp_words: int, hyp_text: str) -> bool:
+    """Runaway output (>= 2x reference + 10 words) or a repetition loop (compression > 2.4)."""
+    runaway = hyp_words >= 2 * ref_words + 10
+    looping = len(hyp_text) >= 50 and compression_ratio(hyp_text) > 2.4
+    return runaway or looping
+
+
 def score_pair(ref: str, hyp: str, lang: str) -> dict[str, int]:
     """Word and character error counts for one normalized ref/hyp pair."""
     ref_n, hyp_n = normalize(ref, lang), normalize(hyp, lang)
@@ -46,6 +60,8 @@ def score_pair(ref: str, hyp: str, lang: str) -> dict[str, int]:
         "ins": i,
         "word_errors": s + d + i,
         "ref_words": len(rw),
+        "hyp_words": len(hw),
+        "halluc": is_hallucination(len(rw), len(hw), hyp_n),
         "char_errors": cs + cd + ci,
         "ref_chars": len(rc),
     }
@@ -74,6 +90,7 @@ def score_utterances(
         best_w = min(per_format.values(), key=lambda c: (c["word_errors"], -c["ref_words"]))
         best_c = min(per_format.values(), key=lambda c: (c["char_errors"], -c["ref_chars"]))
         best = {**best_w, "char_errors": best_c["char_errors"], "ref_chars": best_c["ref_chars"]}
+        best["halluc"] = all(c["halluc"] for c in per_format.values())  # under every reference
         for name, counts in [*per_format.items(), ("min", best)]:
             rows.append({"utt_id": utt_id, "ref_format": name, **info, **counts})
     return pd.DataFrame(rows)
@@ -114,7 +131,10 @@ def aggregate(
             row[metric] = e.sum() / t.sum() if t.sum() else float("nan")
             row[f"{metric}_lo"], row[f"{metric}_hi"] = _bootstrap_ci(e, t, n_boot, seed)
         row.update(
-            recordings=len(rec), utterances=g.utt_id.nunique(), ref_words=int(rec.ref_words.sum())
+            recordings=len(rec),
+            utterances=g.utt_id.nunique(),
+            ref_words=int(rec.ref_words.sum()),
+            halluc_rate=float(g.halluc.mean()) if "halluc" in g else float("nan"),
         )
         out.append(row)
     return pd.DataFrame(out)

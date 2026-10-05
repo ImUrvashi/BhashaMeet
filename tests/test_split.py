@@ -50,3 +50,15 @@ def test_every_stratum_has_dev_and_hours_near_target():
 def test_split_is_deterministic():
     assert make_split(_rows()) == make_split(_rows())
     assert make_split(_rows(), seed=1) != make_split(_rows(), seed=42)
+
+
+def test_shards_partition_rows_and_balance_audio():
+    from bhashameet.cli import shard_rows
+
+    durations = [100, 90, 50, 40, 10, 5]
+    rows = [{"sample_id": f"s{i}", "duration_s": float(d)} for i, d in enumerate(durations)]
+    shards = [shard_rows(rows, f"{i}/3") for i in range(3)]
+    ids = [r["sample_id"] for s in shards for r in s]
+    assert sorted(ids) == sorted(r["sample_id"] for r in rows)  # every clip exactly once
+    totals = [sum(r["duration_s"] for r in s) for s in shards]
+    assert max(totals) - min(totals) <= 100

@@ -9,6 +9,7 @@ dependencies = [
     "torch==2.11.*",
     "torchaudio==2.11.*",
     "torchcodec>=0.12",  # audio decoding for pyannote 4; cu126 build from PyTorch index
+    "onnxruntime-gpu>=1.20,<1.27",  # IndicConformer (ONNX); 1.27+ needs CUDA 13
     "transformers>=5",
     "accelerate",
     "datasets",

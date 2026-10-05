@@ -74,3 +74,10 @@ def test_aggregate_groups_and_is_deterministic():
     a, b = aggregate(df, by=["lang"]), aggregate(df, by=["lang"])
     assert list(a.lang) == ["hi", "kn"]
     pd.testing.assert_frame_equal(a, b)
+
+
+def test_hallucination_flags():
+    loop = "दो लाइक कर " * 40
+    assert score_pair("दो लाइक", loop, "hi")["halluc"]  # repetition loop
+    assert not score_pair("हम कल करेंगे", "हम कल करेंगे", "hi")["halluc"]
+    assert score_pair("हाँ", " ".join(f"शब्द{i}" for i in range(15)), "hi")["halluc"]  # runaway
