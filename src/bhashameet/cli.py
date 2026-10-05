@@ -229,7 +229,7 @@ def _cmd_score_diar(args: argparse.Namespace) -> None:
             + cols
         ]
         print(f"== {key}\n{df.round(3).to_string(index=False)}")
-    print(f"RTF: {result['rtf']} -> {out}")
+    print(f"RTF: {timing['rtf']} -> {out}")
 
 
 def main(argv: list[str] | None = None) -> None:
