@@ -15,10 +15,10 @@ import zlib
 from collections.abc import Iterable, Mapping
 
 import jiwer
-import numpy as np
 import pandas as pd
 
 from bhashameet.evaluation.normalize import normalize
+from bhashameet.evaluation.stats import bootstrap_ratio_ci
 
 _METRICS = (("wer", "word_errors", "ref_words"), ("cer", "char_errors", "ref_chars"))
 _COUNTS = [c for _, err, tot in _METRICS for c in (err, tot)]
@@ -96,21 +96,6 @@ def score_utterances(
     return pd.DataFrame(rows)
 
 
-def _bootstrap_ci(
-    errors: np.ndarray, totals: np.ndarray, n_boot: int, seed: int
-) -> tuple[float, float]:
-    """95% CI of sum(errors)/sum(totals), resampling recordings (array entries)."""
-    n = len(errors)
-    if n < 2:
-        rate = errors.sum() / totals.sum() if totals.sum() else float("nan")
-        return rate, rate
-    idx = np.random.default_rng(seed).integers(0, n, size=(n_boot, n))
-    den = totals[idx].sum(axis=1)
-    rates = np.divide(errors[idx].sum(axis=1), den, out=np.full(n_boot, np.nan), where=den > 0)
-    lo, hi = np.nanpercentile(rates, [2.5, 97.5])
-    return float(lo), float(hi)
-
-
 def aggregate(
     scores: pd.DataFrame,
     by: Iterable[str] = (),
@@ -129,7 +114,7 @@ def aggregate(
         for metric, err, tot in _METRICS:
             e, t = rec[err].to_numpy(), rec[tot].to_numpy()
             row[metric] = e.sum() / t.sum() if t.sum() else float("nan")
-            row[f"{metric}_lo"], row[f"{metric}_hi"] = _bootstrap_ci(e, t, n_boot, seed)
+            row[f"{metric}_lo"], row[f"{metric}_hi"] = bootstrap_ratio_ci(e, t, n_boot, seed)
         row.update(
             recordings=len(rec),
             utterances=g.utt_id.nunique(),

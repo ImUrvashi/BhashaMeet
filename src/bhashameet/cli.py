@@ -83,6 +83,18 @@ def shard_rows(rows: list[dict], shard: str) -> list[dict]:
     return ordered[i::n]
 
 
+def speaker_bucket(n: int) -> str:
+    return "2-3" if n <= 3 else "4-5" if n <= 5 else "6-9"
+
+
+def _merge_timing(root: Path, prefix: str) -> dict:
+    """Combine per-shard timing files into total audio/processing seconds and RTF."""
+    shards = [json.loads(p.read_text()) for p in root.glob(f"{prefix}_*.json")]
+    audio_s, proc_s = sum(s["audio_s"] for s in shards), sum(s["proc_s"] for s in shards)
+    rtf = round(proc_s / audio_s, 4) if audio_s else None
+    return {"shards": shards, "audio_s": audio_s, "proc_s": proc_s, "rtf": rtf}
+
+
 def _cmd_asr(args: argparse.Namespace) -> None:
     from bhashameet.asr.models import load_asr
     from bhashameet.asr.runner import transcribe_oracle_segments
@@ -118,14 +130,7 @@ def _cmd_score_asr(args: argparse.Namespace) -> None:
         for fmt in ("min", "native", "normalized")
         for by in ([], ["clip_lang"], ["clip_lang", "condition"], ["lang"])
     }
-    shards = [json.loads(p.read_text()) for p in store.root.glob(f"asr_timing_{args.split}_*.json")]
-    audio_s, proc_s = sum(s["audio_s"] for s in shards), sum(s["proc_s"] for s in shards)
-    timing = {
-        "shards": shards,
-        "audio_s": audio_s,
-        "proc_s": proc_s,
-        "rtf": round(proc_s / audio_s, 4) if audio_s else None,
-    }
+    timing = _merge_timing(store.root, f"asr_timing_{args.split}")
     out = Path("results") / "asr" / f"{cfg.models.asr}_{cfg.hash()}_{args.split}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     result = {
@@ -143,6 +148,88 @@ def _cmd_score_asr(args: argparse.Namespace) -> None:
         df = df[[c for c in df.columns if c not in cols] + cols].round(3)
         print(f"== {key}\n{df.to_string(index=False)}")
     print(f"RTF: {timing.get('rtf')} -> {out}")
+
+
+def _cmd_diarize(args: argparse.Namespace) -> None:
+    from bhashameet.diarization.pyannote_diar import PyannoteDiarizer, diarize_clips
+    from bhashameet.store import RunStore
+
+    cfg = load_config(args.config, args.set)
+    if not cfg.models.diarization:
+        raise SystemExit("set the model: --set models.diarization=<name>")
+    store = RunStore(cfg.paths.runs_dir, cfg.hash())
+    diarizer = PyannoteDiarizer(cfg.models.diarization, args.device)
+    rows = shard_rows(_split_rows(args), args.shard)
+    timing = diarize_clips(diarizer, rows, cfg.paths.data_root, store, force=args.force)
+    timing |= {"split": args.split, "device": args.device, "shard": args.shard}
+    tag = args.shard.replace("/", "of")
+    store.root.mkdir(parents=True, exist_ok=True)
+    (store.root / f"diar_timing_{args.split}_{tag}.json").write_text(json.dumps(timing, indent=1))
+    print(json.dumps(timing))
+
+
+def _cmd_score_diar(args: argparse.Namespace) -> None:
+    import pandas as pd
+
+    from bhashameet.data.diarbench import REFERENCE_ID
+    from bhashameet.evaluation.diar_metrics import aggregate_der, score_clip
+    from bhashameet.schemas import DiarizationDoc
+    from bhashameet.store import RunStore
+
+    cfg = load_config(args.config, args.set)
+    store = RunStore(cfg.paths.runs_dir, cfg.hash())
+    gold = RunStore(cfg.paths.data_root / "references", REFERENCE_ID)
+    rows = _split_rows(args)
+    clips = []
+    for r in rows:
+        ref = gold.read(r["sample_id"], DiarizationDoc).turns
+        hyp = store.read(r["sample_id"], DiarizationDoc).turns
+        meta = {k: r[k] for k in ("sample_id", "recording_id", "lang", "condition", "num_speakers")}
+        meta["spk_bucket"] = (
+            "2-3" if r["num_speakers"] <= 3 else "4-5" if r["num_speakers"] <= 5 else "6-9"
+        )
+        clips.append(meta | score_clip(ref, hyp, r["duration_s"], r["sample_id"]))
+    scores = pd.DataFrame(clips)
+    tables = {
+        "+".join(by) or "all": aggregate_der(scores, by=by, seed=cfg.seed)
+        for by in ([], ["lang"], ["lang", "condition"], ["spk_bucket"])
+    }
+    timing = _merge_timing(store.root, f"diar_timing_{args.split}")
+    name = f"{cfg.models.diarization}_{cfg.hash()}_{args.split}.json"
+    out = Path("results") / "diarization" / name
+    out.parent.mkdir(parents=True, exist_ok=True)
+    result = {
+        "model": cfg.models.diarization,
+        "config_hash": cfg.hash(),
+        "split": args.split,
+        "timing": timing,
+        "tables": {k: v.round(4).to_dict("records") for k, v in tables.items()},
+        "clips": scores.round(4).to_dict("records"),
+    }
+    out.write_text(json.dumps(result, indent=1))
+    cols = [
+        "der_collar0",
+        "der_collar0_lo",
+        "der_collar0_hi",
+        "miss_collar0",
+        "fa_collar0",
+        "conf_collar0",
+        "der_collar0.25",
+        "jer_mean",
+        "spk_count_exact",
+        "recordings",
+    ]
+    for key, df in tables.items():
+        df = df[
+            [
+                c
+                for c in df.columns
+                if c not in cols and not c.startswith(("der_", "miss_", "fa_", "conf_"))
+            ]
+            + cols
+        ]
+        print(f"== {key}\n{df.round(3).to_string(index=False)}")
+    print(f"RTF: {result['rtf']} -> {out}")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -168,6 +255,8 @@ def main(argv: list[str] | None = None) -> None:
     for name, func, help_ in (
         ("asr", _cmd_asr, "run ASR on gold segments of a split"),
         ("score-asr", _cmd_score_asr, "score stored ASR output (WER/CER + CIs)"),
+        ("diarize", _cmd_diarize, "run speaker diarization on a split"),
+        ("score-diar", _cmd_score_diar, "score stored diarization (DER/JER + CIs)"),
     ):
         p = sub.add_parser(name, help=help_)
         p.add_argument("--split", choices=["dev", "test"], default="dev")
@@ -175,7 +264,7 @@ def main(argv: list[str] | None = None) -> None:
         p.add_argument("--limit", type=int, default=0, help="first N clips only (smoke tests)")
         p.add_argument("--manifest", type=Path, default=MANIFESTS / "diarbench.jsonl")
         p.add_argument("--split-file", type=Path, default=MANIFESTS / "diarbench_split.json")
-        if name == "asr":
+        if name in ("asr", "diarize"):
             p.add_argument("--device", default="cuda:0")
             p.add_argument("--shard", default="0/1", help="i/n: run every n-th clip (one per GPU)")
             p.add_argument("--force", action="store_true", help="recompute cached outputs")
