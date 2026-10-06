@@ -97,16 +97,23 @@ def _merge_timing(root: Path, prefix: str) -> dict:
 
 def _cmd_asr(args: argparse.Namespace) -> None:
     from bhashameet.asr.models import load_asr
-    from bhashameet.asr.runner import transcribe_oracle_segments
+    from bhashameet.asr.runner import diarized_spans, gold_spans, transcribe_spans
+    from bhashameet.data.diarbench import REFERENCE_ID
     from bhashameet.store import RunStore
 
     cfg = load_config(args.config, args.set)
     if not cfg.models.asr:
         raise SystemExit("set the model: --set models.asr=<name>")
     store = RunStore(cfg.paths.runs_dir, cfg.hash())
+    if cfg.models.diarization:  # system segmentation, from the diarization-only run
+        diar = RunStore(cfg.paths.runs_dir, cfg.upstream("asr").hash())
+        spans_for = lambda sid: diarized_spans(diar, sid)  # noqa: E731
+    else:  # oracle segmentation and speakers
+        gold = RunStore(cfg.paths.data_root / "references", REFERENCE_ID)
+        spans_for = lambda sid: gold_spans(gold, sid)  # noqa: E731
     asr = load_asr(cfg.models.asr, args.device)
     rows = shard_rows(_split_rows(args), args.shard)
-    timing = transcribe_oracle_segments(asr, rows, cfg.paths.data_root, store, force=args.force)
+    timing = transcribe_spans(asr, rows, cfg.paths.data_root, store, spans_for, force=args.force)
     timing |= {"split": args.split, "device": args.device, "shard": args.shard}
     tag = args.shard.replace("/", "of")
     store.root.mkdir(parents=True, exist_ok=True)
@@ -232,6 +239,52 @@ def _cmd_score_diar(args: argparse.Namespace) -> None:
     print(f"RTF: {timing['rtf']} -> {out}")
 
 
+def _cmd_score_sa(args: argparse.Namespace) -> None:
+    import pandas as pd
+
+    from bhashameet.data.diarbench import REFERENCE_ID, to_native, to_normalized
+    from bhashameet.evaluation.sa_metrics import aggregate, score_clip_formats
+    from bhashameet.schemas import TranscriptDoc
+    from bhashameet.store import RunStore
+
+    cfg = load_config(args.config, args.set)
+    store = RunStore(cfg.paths.runs_dir, cfg.hash())
+    gold = RunStore(cfg.paths.data_root / "references", REFERENCE_ID)
+    formats = {"native": lambda u: to_native(u.text), "normalized": lambda u: to_normalized(u.text)}
+    rows = []
+    for r in _split_rows(args):
+        sid = r["sample_id"]
+        meta = {k: r[k] for k in ("sample_id", "recording_id", "lang", "condition")}
+        meta["spk_bucket"] = speaker_bucket(r["num_speakers"])
+        ref = gold.read(sid, TranscriptDoc).utterances
+        hyp = store.read(sid, TranscriptDoc).utterances
+        rows += [meta | s for s in score_clip_formats(ref, hyp, sid, formats)]
+    scores = pd.DataFrame(rows)
+    groupings = ([], ["lang"], ["lang", "condition"], ["spk_bucket"])
+    tables = {
+        f"{fmt}/{'+'.join(by) or 'all'}": aggregate(scores, by=by, ref_format=fmt, seed=cfg.seed)
+        for fmt in ("min", "native", "normalized")
+        for by in groupings
+    }
+    name = f"{cfg.models.diarization or 'oracle'}+{cfg.models.asr}"
+    out = Path("results") / "speaker_asr" / f"{name}_{cfg.hash()}_{args.split}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    result = {
+        "diarization": cfg.models.diarization or "oracle",
+        "asr": cfg.models.asr,
+        "config_hash": cfg.hash(),
+        "split": args.split,
+        "tables": {k: v.round(4).to_dict("records") for k, v in tables.items()},
+        "clips": scores.to_dict("records"),
+    }
+    out.write_text(json.dumps(result, indent=1))
+    cols = ["cpwer", "cpwer_lo", "cpwer_hi", "orcwer", "speaker_cost", "tcpwer", "recordings"]
+    for by in groupings:
+        df = tables[f"min/{'+'.join(by) or 'all'}"]
+        print(f"== {'+'.join(by) or 'all'}\n{df[by + cols].round(3).to_string(index=False)}")
+    print(f"-> {out}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="bhashameet", description=__doc__)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
@@ -257,6 +310,7 @@ def main(argv: list[str] | None = None) -> None:
         ("score-asr", _cmd_score_asr, "score stored ASR output (WER/CER + CIs)"),
         ("diarize", _cmd_diarize, "run speaker diarization on a split"),
         ("score-diar", _cmd_score_diar, "score stored diarization (DER/JER + CIs)"),
+        ("score-sa", _cmd_score_sa, "score speaker-attributed ASR (cpWER/ORC-WER/tcpWER)"),
     ):
         p = sub.add_parser(name, help=help_)
         p.add_argument("--split", choices=["dev", "test"], default="dev")

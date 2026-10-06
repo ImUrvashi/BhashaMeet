@@ -48,6 +48,11 @@ class Config(Section):
         blob = json.dumps(identity, sort_keys=True).encode()
         return hashlib.sha256(blob).hexdigest()[:12]
 
+    def upstream(self, *unset: str) -> Config:
+        """This config with the given model slots unset: the cache key of an earlier stage."""
+        models = self.models.model_copy(update=dict.fromkeys(unset))
+        return self.model_copy(update={"models": models})
+
 
 def _expand_env(value: Any) -> Any:
     """Expand ${VAR} and ${VAR:-default} in string values."""
