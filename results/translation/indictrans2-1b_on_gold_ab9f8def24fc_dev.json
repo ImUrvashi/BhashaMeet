@@ -1,12 +1,15 @@
 {
  "translation": "indictrans2-1b",
  "source": "gold transcript",
- "qe_model": null,
+ "qe_model": "Unbabel/wmt22-cometkiwi-da",
  "config_hash": "ab9f8def24fc",
  "split": "dev",
  "tables": {
   "all": [
    {
+    "qe": 0.7068,
+    "qe_lo": 0.6822,
+    "qe_hi": 0.7404,
     "empty_out": 0.0011,
     "untranslated": 0.0065,
     "looping": 0.021,
@@ -18,6 +21,9 @@
   "clip_lang": [
    {
     "clip_lang": "hi",
+    "qe": 0.7534,
+    "qe_lo": 0.7246,
+    "qe_hi": 0.7704,
     "empty_out": 0.0,
     "untranslated": 0.0027,
     "looping": 0.004,
@@ -27,6 +33,9 @@
    },
    {
     "clip_lang": "kn",
+    "qe": 0.675,
+    "qe_lo": 0.6675,
+    "qe_hi": 0.695,
     "empty_out": 0.0018,
     "untranslated": 0.0092,
     "looping": 0.0325,
@@ -39,6 +48,9 @@
    {
     "clip_lang": "hi",
     "condition": "ff",
+    "qe": 0.7425,
+    "qe_lo": 0.6921,
+    "qe_hi": 0.7571,
     "empty_out": 0.0,
     "untranslated": 0.0,
     "looping": 0.0148,
@@ -49,6 +61,9 @@
    {
     "clip_lang": "hi",
     "condition": "itw",
+    "qe": 0.7492,
+    "qe_lo": 0.7221,
+    "qe_hi": 0.7746,
     "empty_out": 0.0,
     "untranslated": 0.0048,
     "looping": 0.0,
@@ -59,6 +74,9 @@
    {
     "clip_lang": "hi",
     "condition": "nf",
+    "qe": 0.7606,
+    "qe_lo": 0.7009,
+    "qe_hi": 0.7803,
     "empty_out": 0.0,
     "untranslated": 0.0027,
     "looping": 0.0013,
@@ -69,6 +87,9 @@
    {
     "clip_lang": "kn",
     "condition": "ff",
+    "qe": 0.6545,
+    "qe_lo": 0.5911,
+    "qe_hi": 0.6606,
     "empty_out": 0.0,
     "untranslated": 0.0098,
     "looping": 0.0313,
@@ -79,6 +100,9 @@
    {
     "clip_lang": "kn",
     "condition": "itw",
+    "qe": 0.7084,
+    "qe_lo": 0.6958,
+    "qe_hi": 0.728,
     "empty_out": 0.0,
     "untranslated": 0.0066,
     "looping": 0.0088,
@@ -89,6 +113,9 @@
    {
     "clip_lang": "kn",
     "condition": "nf",
+    "qe": 0.6713,
+    "qe_lo": 0.6668,
+    "qe_hi": 0.6944,
     "empty_out": 0.0032,
     "untranslated": 0.0099,
     "looping": 0.0416,
@@ -100,6 +127,9 @@
   "lang": [
    {
     "lang": "hi",
+    "qe": 0.7748,
+    "qe_lo": 0.7408,
+    "qe_hi": 0.7914,
     "empty_out": 0.0,
     "untranslated": 0.0041,
     "looping": 0.0014,
@@ -109,6 +139,9 @@
    },
    {
     "lang": "hi-en",
+    "qe": 0.7337,
+    "qe_lo": 0.7058,
+    "qe_hi": 0.7524,
     "empty_out": 0.0,
     "untranslated": 0.0013,
     "looping": 0.0064,
@@ -118,6 +151,9 @@
    },
    {
     "lang": "kn",
+    "qe": 0.696,
+    "qe_lo": 0.6847,
+    "qe_hi": 0.7283,
     "empty_out": 0.0036,
     "untranslated": 0.0162,
     "looping": 0.0233,
@@ -127,6 +163,9 @@
    },
    {
     "lang": "kn-en",
+    "qe": 0.6535,
+    "qe_lo": 0.6387,
+    "qe_hi": 0.6768,
     "empty_out": 0.0,
     "untranslated": 0.002,
     "looping": 0.042,
