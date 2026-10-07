@@ -51,4 +51,6 @@ frontend/                Demo UI
 ## Builds on
 - Indic DiarBench — Sarvam AI and AI4Bharat (Interspeech 2026, arXiv:2607.23808)
 - *Evaluating Indian-language ASR* — Sarvam AI (LLM-WER, Intent Score, Entity Preservation Score)
-- Indic-Translate — Bodhan AI and AI4Bharat; IndicTrans2 — AI4Bharat
+- Indic-Translate — Bodhan AI and AI4Bharat (Indic Open Model License). Built with Indic-Translate from Bodhan AI / AI4Bharat.
+- IndicTrans2 — AI4Bharat (MIT)
+- CometKiwi (Unbabel, CC BY-NC-SA 4.0, research use) for reference-free translation quality

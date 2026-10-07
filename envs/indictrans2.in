@@ -1,0 +1,7 @@
+# Isolated env for IndicTrans2: IndicTransToolkit 1.1.1 and IT2's remote code need transformers 4.x,
+# while the main project uses transformers 5. Build: see envs/README.md
+torch==2.11.*
+transformers>=4.51,<5
+IndicTransToolkit==1.1.1
+sentencepiece
+pydantic

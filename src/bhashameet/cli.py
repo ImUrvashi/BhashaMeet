@@ -285,6 +285,113 @@ def _cmd_score_sa(args: argparse.Namespace) -> None:
     print(f"-> {out}")
 
 
+def _cmd_translate(args: argparse.Namespace) -> None:
+    from bhashameet.data.diarbench import REFERENCE_ID, to_native
+    from bhashameet.schemas import TranscriptDoc
+    from bhashameet.store import RunStore
+    from bhashameet.translation.models import load_translator
+    from bhashameet.translation.runner import translate_clips
+
+    cfg = load_config(args.config, args.set)
+    if not cfg.models.translation:
+        raise SystemExit("set the model: --set models.translation=<name>")
+    store = RunStore(cfg.paths.runs_dir, cfg.hash())
+    if cfg.models.asr:  # translate the system transcript of the upstream ASR run
+        source = RunStore(cfg.paths.runs_dir, cfg.upstream("translation").hash())
+        text = lambda u: u.text  # noqa: E731
+    else:  # oracle ASR: translate the gold transcript (native script, tags removed)
+        source = RunStore(cfg.paths.data_root / "references", REFERENCE_ID)
+        text = lambda u: to_native(u.text)  # noqa: E731
+    translator = load_translator(cfg.models.translation, args.device)
+    rows = shard_rows(_split_rows(args), args.shard)
+    timing = translate_clips(
+        translator,
+        rows,
+        lambda sid: source.read(sid, TranscriptDoc).utterances,
+        text,
+        store,
+        force=args.force,
+    )
+    timing |= {"split": args.split, "shard": args.shard}
+    tag = args.shard.replace("/", "of")
+    store.root.mkdir(parents=True, exist_ok=True)
+    (store.root / f"mt_timing_{args.split}_{tag}.json").write_text(json.dumps(timing, indent=1))
+    print(json.dumps(timing))
+
+
+def _comet_qe(pairs: list[tuple[str, str]]) -> list[float]:
+    """CometKiwi scores for (source, translation) pairs, via the isolated COMET env."""
+    import os
+    import subprocess
+    import sys
+    import tempfile
+
+    python = os.environ.get(
+        "BHASHAMEET_COMET_PYTHON",
+        f"{os.environ.get('BHASHAMEET_DATA', 'workdir')}/envs/comet/bin/python",
+    )
+    worker = Path(__file__).parent / "evaluation" / "comet_worker.py"
+    with tempfile.TemporaryDirectory() as tmp:
+        inp, out = Path(tmp, "in.jsonl"), Path(tmp, "out.jsonl")
+        with inp.open("w", encoding="utf-8") as f:
+            for i, (src, mt) in enumerate(pairs):
+                f.write(json.dumps({"id": i, "src": src, "mt": mt}, ensure_ascii=False) + "\n")
+        subprocess.run([python, str(worker), str(inp), str(out)], check=True, stdout=sys.stderr)
+        with out.open(encoding="utf-8") as f:
+            return [json.loads(line)["score"] for line in f]
+
+
+def _cmd_score_mt(args: argparse.Namespace) -> None:
+    import pandas as pd
+
+    from bhashameet.evaluation.mt_metrics import aggregate, diagnose
+    from bhashameet.schemas import TranslationDoc
+    from bhashameet.store import RunStore
+
+    cfg = load_config(args.config, args.set)
+    store = RunStore(cfg.paths.runs_dir, cfg.hash())
+    rows = []
+    for r in _split_rows(args):
+        meta = {k: r[k] for k in ("sample_id", "recording_id", "condition")}
+        meta["clip_lang"] = r["lang"]
+        for t in store.read(r["sample_id"], TranslationDoc).translations:
+            if t.source:
+                rows.append(
+                    meta
+                    | {
+                        "utt_id": t.utt_id,
+                        "lang": t.src_lang,
+                        "source": t.source,
+                        "translation": t.text,
+                    }
+                    | diagnose(t.source, t.text)
+                )
+    scores = pd.DataFrame(rows)
+    if not args.no_qe:
+        scores["qe"] = _comet_qe(list(zip(scores.source, scores.translation, strict=True)))
+    groupings = ([], ["clip_lang"], ["clip_lang", "condition"], ["lang"])
+    tables = {"+".join(by) or "all": aggregate(scores, by=by, seed=cfg.seed) for by in groupings}
+    asr = cfg.models.asr or "gold"
+    name = f"{cfg.models.translation}_on_{asr}"
+    out = Path("results") / "translation" / f"{name}_{cfg.hash()}_{args.split}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    result = {
+        "translation": cfg.models.translation,
+        "source": "gold transcript" if not cfg.models.asr else f"{cfg.models.diarization}+{asr}",
+        "qe_model": None if args.no_qe else "Unbabel/wmt22-cometkiwi-da",
+        "config_hash": cfg.hash(),
+        "split": args.split,
+        "tables": {k: v.round(4).to_dict("records") for k, v in tables.items()},
+        "utterance_scores": str(store.root / f"mt_scores_{args.split}.jsonl"),
+    }
+    scores.to_json(result["utterance_scores"], orient="records", lines=True, force_ascii=False)
+    out.write_text(json.dumps(result, indent=1, ensure_ascii=False))
+    for by in groupings:
+        df = tables["+".join(by) or "all"]
+        print(f"== {'+'.join(by) or 'all'}\n{df.round(3).to_string(index=False)}")
+    print(f"-> {out}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="bhashameet", description=__doc__)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
@@ -311,6 +418,8 @@ def main(argv: list[str] | None = None) -> None:
         ("diarize", _cmd_diarize, "run speaker diarization on a split"),
         ("score-diar", _cmd_score_diar, "score stored diarization (DER/JER + CIs)"),
         ("score-sa", _cmd_score_sa, "score speaker-attributed ASR (cpWER/ORC-WER/tcpWER)"),
+        ("translate", _cmd_translate, "translate transcripts (system ASR or gold) to English"),
+        ("score-mt", _cmd_score_mt, "score translations (CometKiwi QE + diagnostics)"),
     ):
         p = sub.add_parser(name, help=help_)
         p.add_argument("--split", choices=["dev", "test"], default="dev")
@@ -318,10 +427,12 @@ def main(argv: list[str] | None = None) -> None:
         p.add_argument("--limit", type=int, default=0, help="first N clips only (smoke tests)")
         p.add_argument("--manifest", type=Path, default=MANIFESTS / "diarbench.jsonl")
         p.add_argument("--split-file", type=Path, default=MANIFESTS / "diarbench_split.json")
-        if name in ("asr", "diarize"):
+        if name in ("asr", "diarize", "translate"):
             p.add_argument("--device", default="cuda:0")
             p.add_argument("--shard", default="0/1", help="i/n: run every n-th clip (one per GPU)")
             p.add_argument("--force", action="store_true", help="recompute cached outputs")
+        if name == "score-mt":
+            p.add_argument("--no-qe", action="store_true", help="skip CometKiwi (no GPU)")
         p.set_defaults(func=func)
     args = parser.parse_args(argv)
     args.func(args)

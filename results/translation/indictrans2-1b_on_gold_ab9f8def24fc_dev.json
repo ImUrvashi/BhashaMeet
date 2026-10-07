@@ -1,0 +1,140 @@
+{
+ "translation": "indictrans2-1b",
+ "source": "gold transcript",
+ "qe_model": null,
+ "config_hash": "ab9f8def24fc",
+ "split": "dev",
+ "tables": {
+  "all": [
+   {
+    "empty_out": 0.0011,
+    "untranslated": 0.0065,
+    "looping": 0.021,
+    "len_ratio": 1.2322,
+    "utterances": 3723,
+    "recordings": 36
+   }
+  ],
+  "clip_lang": [
+   {
+    "clip_lang": "hi",
+    "empty_out": 0.0,
+    "untranslated": 0.0027,
+    "looping": 0.004,
+    "len_ratio": 1.0224,
+    "utterances": 1510,
+    "recordings": 18
+   },
+   {
+    "clip_lang": "kn",
+    "empty_out": 0.0018,
+    "untranslated": 0.0092,
+    "looping": 0.0325,
+    "len_ratio": 1.3754,
+    "utterances": 2213,
+    "recordings": 18
+   }
+  ],
+  "clip_lang+condition": [
+   {
+    "clip_lang": "hi",
+    "condition": "ff",
+    "empty_out": 0.0,
+    "untranslated": 0.0,
+    "looping": 0.0148,
+    "len_ratio": 0.9683,
+    "utterances": 338,
+    "recordings": 6
+   },
+   {
+    "clip_lang": "hi",
+    "condition": "itw",
+    "empty_out": 0.0,
+    "untranslated": 0.0048,
+    "looping": 0.0,
+    "len_ratio": 1.025,
+    "utterances": 419,
+    "recordings": 8
+   },
+   {
+    "clip_lang": "hi",
+    "condition": "nf",
+    "empty_out": 0.0,
+    "untranslated": 0.0027,
+    "looping": 0.0013,
+    "len_ratio": 1.0452,
+    "utterances": 753,
+    "recordings": 4
+   },
+   {
+    "clip_lang": "kn",
+    "condition": "ff",
+    "empty_out": 0.0,
+    "untranslated": 0.0098,
+    "looping": 0.0313,
+    "len_ratio": 1.3764,
+    "utterances": 511,
+    "recordings": 4
+   },
+   {
+    "clip_lang": "kn",
+    "condition": "itw",
+    "empty_out": 0.0,
+    "untranslated": 0.0066,
+    "looping": 0.0088,
+    "len_ratio": 1.2121,
+    "utterances": 452,
+    "recordings": 8
+   },
+   {
+    "clip_lang": "kn",
+    "condition": "nf",
+    "empty_out": 0.0032,
+    "untranslated": 0.0099,
+    "looping": 0.0416,
+    "len_ratio": 1.434,
+    "utterances": 1250,
+    "recordings": 6
+   }
+  ],
+  "lang": [
+   {
+    "lang": "hi",
+    "empty_out": 0.0,
+    "untranslated": 0.0041,
+    "looping": 0.0014,
+    "len_ratio": 1.1286,
+    "utterances": 723,
+    "recordings": 18
+   },
+   {
+    "lang": "hi-en",
+    "empty_out": 0.0,
+    "untranslated": 0.0013,
+    "looping": 0.0064,
+    "len_ratio": 0.9248,
+    "utterances": 787,
+    "recordings": 18
+   },
+   {
+    "lang": "kn",
+    "empty_out": 0.0036,
+    "untranslated": 0.0162,
+    "looping": 0.0233,
+    "len_ratio": 1.4073,
+    "utterances": 1118,
+    "recordings": 18
+   },
+   {
+    "lang": "kn-en",
+    "empty_out": 0.0,
+    "untranslated": 0.002,
+    "looping": 0.042,
+    "len_ratio": 1.3427,
+    "utterances": 1095,
+    "recordings": 18
+   }
+  ]
+ },
+ "utterance_scores": "/data/urvashib/bhashameet/runs/ab9f8def24fc/mt_scores_dev.jsonl"
+}
