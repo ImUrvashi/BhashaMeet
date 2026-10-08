@@ -20,12 +20,24 @@ IndicTrans2 and COMET/CometKiwi need `transformers<5`, so they run in isolated e
 main code calls automatically. See [envs/README.md](envs/README.md) to build them.
 
 ## Demo UI
-Read-only meeting viewer over stored pipeline outputs (no GPU needed):
+Meeting viewer over stored pipeline outputs: synced audio player, speaker timeline, and a
+transcript (speaker, language, original, English) that follows playback. No GPU needed.
+
+**1. Start it on the server** (the machine that holds the data):
 ```bash
-BHASHAMEET_DATA=/path/to/data uv run streamlit run frontend/app.py
+cd BhashaMeet
+export BHASHAMEET_DATA=/path/to/data
+uv run streamlit run frontend/app.py --server.port 8501
 ```
-Pick a meeting, a transcript source (system pipeline or gold) and a translator; see who spoke
-when, and the transcript with speaker, language, original text and English.
+
+**2. Open it from your laptop.** The app runs on the server, so forward the port first:
+- **VS Code Remote-SSH:** open the **Ports** tab → *Forward a Port* → `8501`.
+- **Plain SSH:** in a terminal *on your laptop* (keep it open):
+  ```bash
+  ssh -N -L 8501:localhost:8501 <user>@<server>
+  ```
+
+Then open **http://localhost:8501**. Stop the app with `Ctrl+C` in the server terminal.
 
 ## Sections (to be filled in as the project progresses)
 1. Problem
