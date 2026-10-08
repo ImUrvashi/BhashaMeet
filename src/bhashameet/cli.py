@@ -69,6 +69,8 @@ def _split_rows(args: argparse.Namespace) -> list[dict]:
         rows = [json.loads(line) for line in f]
     keep = set(load_split(args.split_file)[args.split])
     rows = [r for r in rows if r["sample_id"] in keep and r["lang"] in args.langs]
+    if getattr(args, "ids", None):
+        rows = [r for r in rows if r["sample_id"] in set(args.ids)]
     if args.limit:
         rows = rows[: args.limit]
     return rows
@@ -484,6 +486,7 @@ def main(argv: list[str] | None = None) -> None:
         p.add_argument("--split", choices=["dev", "test"], default="dev")
         p.add_argument("--langs", nargs="+", default=["hi", "kn"])
         p.add_argument("--limit", type=int, default=0, help="first N clips only (smoke tests)")
+        p.add_argument("--ids", nargs="+", help="only these sample ids")
         p.add_argument("--manifest", type=Path, default=MANIFESTS / "diarbench.jsonl")
         p.add_argument("--split-file", type=Path, default=MANIFESTS / "diarbench_split.json")
         if name in ("asr", "diarize", "translate", "intel"):
