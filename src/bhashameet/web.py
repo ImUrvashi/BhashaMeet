@@ -25,9 +25,11 @@ from starlette.routing import Route
 from bhashameet.data.split import load_split
 from bhashameet.meeting_view import (
     TRANSLATORS,
+    MeetingView,
     clip_metrics,
     ensure_mp3,
     language_mix,
+    load_intel,
     load_manifest,
     load_meeting,
     player_payload,
@@ -82,7 +84,7 @@ def _mix(sid: str) -> dict:
 
 
 @lru_cache(maxsize=64)
-def _meeting_payload(sid: str, pipeline: str, translator: str) -> dict:
+def _meeting_payload(sid: str, pipeline: str, translator: str) -> tuple[dict, MeetingView]:
     view = load_meeting(sid, PIPELINE_KEYS[pipeline], translator, _manifest())
     payload = player_payload(view, f"/audio/{sid}.mp3")
     u = view.utterances
@@ -95,7 +97,7 @@ def _meeting_payload(sid: str, pipeline: str, translator: str) -> dict:
         "mix": _mix(sid),
         "translated": bool((u.english != "").any()),
     }
-    return payload
+    return payload, view
 
 
 async def meeting(request: Request) -> JSONResponse:
@@ -106,7 +108,8 @@ async def meeting(request: Request) -> JSONResponse:
         raise HTTPException(404, "unknown meeting")
     if pipeline not in PIPELINE_KEYS or translator not in TRANSLATOR_KEYS:
         raise HTTPException(400, "unknown pipeline or translator")
-    return JSONResponse(_meeting_payload(sid, pipeline, translator))
+    payload, view = _meeting_payload(sid, pipeline, translator)
+    return JSONResponse(payload | {"intel": load_intel(view)})  # not cached: may appear later
 
 
 async def audio(request: Request) -> FileResponse:

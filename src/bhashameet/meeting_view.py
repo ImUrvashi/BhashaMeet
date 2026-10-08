@@ -38,6 +38,8 @@ class MeetingView:
     utterances: pd.DataFrame  # speaker, start, end, lang, original, english, utt_id
     turns: pd.DataFrame  # speaker, start, end (diarization, for the timeline)
     audio: Path
+    speaker_names: dict[str, str]  # stored speaker id -> display label S1, S2, ...
+    pipeline: str = ""
 
 
 def _config(pipeline: str, translator: str | None) -> Config:
@@ -99,10 +101,13 @@ def load_meeting(sample_id: str, pipeline: str, translator: str, manifest: pd.Da
             for t in diar.read(sample_id, DiarizationDoc).turns
         ]
     )
-    names = _speaker_names(pd.concat([turns.sort_values("start").speaker, df.speaker]))
+    # Same rule as the LLM prompt (first appearance among transcript turns), so speaker labels
+    # written inside extracted items ("S2 will ...") match the labels shown in the UI.
+    names = _speaker_names(pd.concat([df.speaker, turns.sort_values("start").speaker]))
     df["speaker"] = df.speaker.map(names)
     turns["speaker"] = turns.speaker.map(names)
-    return MeetingView(sample_id, row, df, turns, cfg.paths.data_root / row["audio"])
+    audio = cfg.paths.data_root / row["audio"]
+    return MeetingView(sample_id, row, df, turns, audio, names, pipeline)
 
 
 def clip_metrics(sample_id: str, results: Path = Path("results")) -> dict:
@@ -167,6 +172,7 @@ def player_payload(view: MeetingView, audio_url: str) -> dict:
                 "a": round(r.start, 2),
                 "b": round(max(r.end, r.start + 0.3), 2),  # highlight window (>= 0.3 s, visible)
                 "e": round(r.end, 2),  # true end, for display
+                "id": r.utt_id,
                 "lang": r.lang,
                 "orig": r.original,
                 "en": r.english,
@@ -199,4 +205,64 @@ def language_mix(sample_id: str, data_root: Path) -> dict:
         "english_words": round(english / max(words, 1), 3),
         "turns_with_english": round(mixed / max(turns, 1), 3),
         "source": "human transcript",
+    }
+
+
+INTEL_TRANSLATOR, INTEL_LLM = "indic-translate-ctx8", "qwen3.8-27b"
+
+
+def load_intel(view: MeetingView) -> dict | None:
+    """Stored meeting intelligence for this meeting's transcript source, with display speakers.
+
+    Extraction was run on the meeting-context translation, whatever translator the UI shows.
+    """
+    from bhashameet.schemas import MeetingIntelDoc
+
+    diar, asr = PIPELINES[view.pipeline]
+    overrides = [f"models.translation={INTEL_TRANSLATOR}", f"models.llm={INTEL_LLM}"]
+    if asr:
+        overrides += [f"models.diarization={diar}", f"models.asr={asr}"]
+    cfg = load_config(overrides=overrides)
+    store = RunStore(cfg.paths.runs_dir, cfg.hash())
+    if not store.exists(view.sample_id, MeetingIntelDoc.stage):
+        return None
+    doc = store.read(view.sample_id, MeetingIntelDoc)
+    name = view.speaker_names.get
+
+    def spk(s):
+        return name(s, s) if s else None
+
+    return {
+        "model": INTEL_LLM,
+        "decisions": [
+            {
+                "text": d.text,
+                "ids": d.utt_ids,
+                "for": [spk(s) for s in d.supporting_speakers],
+                "against": [spk(s) for s in d.opposing_speakers],
+            }
+            for d in doc.decisions
+        ],
+        "actions": [
+            {
+                "owner": spk(a.owner),
+                "text": a.action,
+                "deadline": a.deadline,
+                "strength": str(a.strength),
+                "ids": a.utt_ids,
+            }
+            for a in doc.action_items
+        ],
+        "questions": [
+            {"speaker": spk(q.speaker), "text": q.text, "ids": q.utt_ids} for q in doc.questions
+        ],
+        "disagreements": [
+            {
+                "topic": d.topic,
+                "stances": {spk(s): v for s, v in d.stances.items()},
+                "consensus": d.consensus,
+                "ids": d.utt_ids,
+            }
+            for d in doc.disagreements
+        ],
     }

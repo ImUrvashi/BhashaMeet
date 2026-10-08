@@ -194,7 +194,9 @@ for sid in dev:
         # talk share: independent per-speaker durations -> percent (as served, rounded)
         tot = sum(b - a for _, a, b in turns)
         names = {}
-        for s, _, _ in sorted(turns, key=lambda x: x[1]):
+        for s in [u.speaker for u in sorted(utts, key=lambda u: (u.start, u.end))] + [
+            t[0] for t in sorted(turns, key=lambda x: x[1])
+        ]:
             names.setdefault(s, f"S{len(names) + 1}")
         talk = {
             names[s]: round(100 * sum(b - a for x, a, b in turns if x == s) / tot) for s in names
@@ -410,6 +412,37 @@ for f in sorted(glob.glob("results/asr/*_dev.json")):
             f"{j['model']} CER {lang} {ce / cn:.4f} vs {tab[lang]['cer']}",
         )
 report("ASR WER/CER tables (4 systems x hi/kn) vs rapidfuzz recomputation", ok, n)
+
+# Speaker labels: LLM prompt labels (written into extracted item text) == labels shown in the UI
+from bhashameet.meeting_intelligence.extract import build_prompt  # noqa: E402
+from bhashameet.meeting_view import PIPELINES, load_meeting  # noqa: E402
+from bhashameet.schemas import Utterance  # noqa: E402
+
+man = pd.read_json("data/manifests/diarbench.jsonl", lines=True)
+man = man[man.sample_id.isin(dev)]
+ok = n = 0
+for sid in dev:
+    for label in PIPELINES:
+        view = load_meeting(sid, label, "indic-translate-ctx8", man)
+        raw_of = {shown: raw for raw, shown in view.speaker_names.items()}  # "S1" -> stored id
+        utts = [
+            Utterance(
+                utt_id=r.utt_id,
+                speaker=raw_of[r.speaker],
+                start=r.start,
+                end=r.end,
+                lang="hi",
+                text=r.original,
+            )
+            for r in view.utterances.itertuples()
+        ]
+        prompt_labels = build_prompt(utts, {}, "hi").label_to_speaker  # "S1" -> stored id
+        n += 1
+        ok += check(
+            all(raw_of[s] == raw for s, raw in prompt_labels.items()),
+            f"{sid}/{label}: prompt {prompt_labels} vs UI {raw_of}",
+        )
+report("LLM prompt speaker labels == UI speaker labels", ok, n)
 
 print(f"\n{len(FAILS)} problem(s)")
 for x in FAILS[:40]:

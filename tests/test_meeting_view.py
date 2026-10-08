@@ -56,7 +56,7 @@ def _view():
         }
     )
     turns = pd.DataFrame({"speaker": ["S1", "S2"], "start": [0.0, 2.0], "end": [2.0, 4.0]})
-    return MeetingView("m", {"duration_s": 4.0}, utts, turns, Path("m.wav"))
+    return MeetingView("m", {"duration_s": 4.0}, utts, turns, Path("m.wav"), {"a": "S1"})
 
 
 def test_player_payload_shape():
