@@ -20,14 +20,15 @@ IndicTrans2 and COMET/CometKiwi need `transformers<5`, so they run in isolated e
 main code calls automatically. See [envs/README.md](envs/README.md) to build them.
 
 ## Demo UI
-Meeting viewer over stored pipeline outputs: synced audio player, speaker timeline, and a
-transcript (speaker, language, original, English) that follows playback. No GPU needed.
+A web app over the stored pipeline outputs (no GPU): meeting library, synced audio player with
+a speaker timeline, a transcript (speaker, language, original, English) that follows playback,
+and meeting insights. Light and dark themes.
 
 **1. Start it on the server** (the machine that holds the data):
 ```bash
 cd BhashaMeet
 export BHASHAMEET_DATA=/path/to/data
-uv run streamlit run frontend/app.py --server.port 8765
+uv run bhashameet serve --port 8765
 ```
 
 **2. Open it from your laptop.** The app runs on the server, so forward the port first:
@@ -37,7 +38,9 @@ uv run streamlit run frontend/app.py --server.port 8765
   ssh -N -L 8765:localhost:8765 <user>@<server>
   ```
 
-Then open **http://localhost:8765**. On the same network you can skip forwarding and open `http://<server-ip>:8765`. If a port is busy ("port not available"), pick another number in both places. Stop the app with `Ctrl+C`.
+Then open **http://localhost:8765**. On the same network you can skip forwarding and open
+`http://<server-ip>:8765`. If a port is busy ("port not available"), pick another number in both
+places. Stop the app with `Ctrl+C`.
 
 ## Sections (to be filled in as the project progresses)
 1. Problem

@@ -12,7 +12,6 @@ from bhashameet.meeting_view import (
     load_manifest,
     load_meeting,
     player_payload,
-    render_player,
 )
 
 DATA = Path(os.environ.get("BHASHAMEET_DATA", "/data/urvashib/bhashameet"))
@@ -44,23 +43,6 @@ def test_clip_metrics_reads_results():
         assert 0 <= m["DER"] <= 1.5 and 0 <= m["cpWER"] <= 2
 
 
-@pytest.mark.skipif(not (DATA / "runs").exists(), reason="pipeline outputs not available")
-def test_app_renders_every_combination(monkeypatch):
-    from streamlit.testing.v1 import AppTest
-
-    monkeypatch.setenv("BHASHAMEET_DATA", str(DATA))
-    app = Path(__file__).parents[1] / "frontend" / "app.py"
-    monkeypatch.chdir(app.parents[1])  # the app reads data/manifests relative to the repo
-    at = AppTest.from_file(str(app), default_timeout=120).run()
-    assert not at.exception
-    for pipeline in at.radio[1].options:
-        for translator in at.radio[2].options:
-            at.radio[1].set_value(pipeline)
-            at.radio[2].set_value(translator).run()
-            assert not at.exception, (pipeline, translator)
-            assert any(m.label == "Turns" for m in at.metric)
-
-
 def _view():
     utts = pd.DataFrame(
         {
@@ -82,12 +64,6 @@ def test_player_payload_shape():
     assert p["speakers"] == ["S1", "S2"] and p["talk"] == {"S1": 50, "S2": 50}
     assert p["utts"][1]["b"] == pytest.approx(2.3)  # very short turn stretched to 0.3 s
     assert p["duration"] == 4.0 and len(p["turns"]) == 2
-
-
-def test_render_player_cannot_break_out_of_script():
-    html = render_player(player_payload(_view(), "x.mp3"), Path("frontend/player.html"))
-    assert "__DATA__" not in html
-    assert html.count("</script>") == 1  # only the template's own closing tag
 
 
 @pytest.mark.skipif(not (DATA / "runs").exists(), reason="pipeline outputs not available")

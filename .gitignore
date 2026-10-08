@@ -32,5 +32,3 @@ docs/
 # Default local work dir (when BHASHAMEET_DATA is unset)
 workdir/
 
-# Demo UI audio cache (generated from datasets)
-frontend/static/audio/

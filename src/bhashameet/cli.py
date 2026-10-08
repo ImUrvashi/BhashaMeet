@@ -392,6 +392,13 @@ def _cmd_score_mt(args: argparse.Namespace) -> None:
     print(f"-> {out}")
 
 
+def _cmd_serve(args: argparse.Namespace) -> None:
+    import uvicorn
+
+    print(f"BhashaMeet UI on http://{args.host}:{args.port}  (forward the port to open it locally)")
+    uvicorn.run("bhashameet.web:app", host=args.host, port=args.port, log_level="warning")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="bhashameet", description=__doc__)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
@@ -434,6 +441,10 @@ def main(argv: list[str] | None = None) -> None:
         if name == "score-mt":
             p.add_argument("--no-qe", action="store_true", help="skip CometKiwi (no GPU)")
         p.set_defaults(func=func)
+    serve = sub.add_parser("serve", help="run the demo web UI (read-only, no GPU)")
+    serve.add_argument("--host", default="0.0.0.0")
+    serve.add_argument("--port", type=int, default=8765)
+    serve.set_defaults(func=_cmd_serve)
     args = parser.parse_args(argv)
     args.func(args)
 

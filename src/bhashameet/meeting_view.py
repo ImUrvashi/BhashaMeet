@@ -1,4 +1,4 @@
-"""Read-only view of one meeting across stored stages, for the demo UI.
+"""Read-only view of one meeting across stored stages, for the demo web UI (bhashameet.web).
 
 Joins transcript (speaker, time, language, original text) and translation by utt_id. Works on
 gold transcripts (oracle) or a system pipeline run. Loads no models: only stored JSON is read.
@@ -172,11 +172,3 @@ def player_payload(view: MeetingView, audio_url: str) -> dict:
             for i, r in enumerate(u.itertuples())
         ],
     }
-
-
-def render_player(payload: dict, template: Path, theme: str = "light") -> str:
-    """Fill the HTML template; `</` is escaped so text can never close the script tag."""
-    data = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
-    html = template.read_text(encoding="utf-8")
-    html = html.replace("__THEME__", "dark" if theme == "dark" else "light")
-    return html.replace("__DATA__", data)  # last, so transcript text is never rewritten

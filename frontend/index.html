@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BhashaMeet</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><path d='M8 20v-8M12 23V9M16 20v-8M20 25V7M24 19v-6' stroke='white' stroke-width='2.4' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500&family=Noto+Sans+Kannada:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  // Apply the saved theme before first paint (no flash).
+  (function () {
+    var pref = "system";
+    try { pref = localStorage.getItem("bm-theme") || "system"; } catch (e) {}
+    var dark = pref === "dark" || (pref === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  })();
+</script>
+<style>
+/* ======================= design tokens ======================= */
+:root {
+  --font: Inter, "Noto Sans Devanagari", "Noto Sans Kannada", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+  --topbar: 56px;
+}
+:root[data-theme="light"] {
+  --bg: #f5f6f8; --surface: #ffffff; --surface-2: #f9fafb; --surface-3: #f2f4f7;
+  --border: #e4e7ec; --border-strong: #d0d5dd;
+  --text: #101828; --text-2: #475467; --text-3: #667085; --text-4: #98a2b3;
+  --accent: #4f46e5; --accent-hover: #4338ca; --accent-soft: #eef2ff; --accent-text: #3730a3;
+  --good: #079455; --warn: #dc6803; --bad: #d92d20;
+  --shadow-sm: 0 1px 2px rgba(16,24,40,.05); --shadow-md: 0 4px 12px -2px rgba(16,24,40,.08), 0 2px 4px -2px rgba(16,24,40,.04);
+  --mark: #fef0c7; --track: #eaecf0; --focus: 0 0 0 3px rgba(79,70,229,.25);
+}
+:root[data-theme="dark"] {
+  --bg: #0b0d12; --surface: #12151c; --surface-2: #161a22; --surface-3: #1c212b;
+  --border: #252b36; --border-strong: #323a48;
+  --text: #f0f2f5; --text-2: #c3c9d4; --text-3: #949cab; --text-4: #6b7280;
+  --accent: #818cf8; --accent-hover: #a5b4fc; --accent-soft: #1e2140; --accent-text: #c7d2fe;
+  --good: #32d583; --warn: #fdb022; --bad: #f97066;
+  --shadow-sm: none; --shadow-md: 0 8px 24px -6px rgba(0,0,0,.5);
+  --mark: #4e3d0c; --track: #232935; --focus: 0 0 0 3px rgba(129,140,248,.35);
+}
+
+/* ======================= base ======================= */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 14px/1.5 var(--font); -webkit-font-smoothing: antialiased;
+  transition: background .2s, color .2s; overflow: hidden; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: none; box-shadow: var(--focus); border-radius: var(--r-sm); }
+.muted { color: var(--text-3); }
+.num { font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ======================= layout ======================= */
+.app { display: grid; grid-template-rows: var(--topbar) 1fr; height: 100vh; }
+.topbar { display: flex; align-items: center; gap: var(--s4); padding: 0 var(--s5);
+  background: var(--surface); border-bottom: 1px solid var(--border); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
+.brand-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; }
+.brand small { display: block; font-weight: 500; font-size: 11px; color: var(--text-3); letter-spacing: 0; margin-top: -2px; }
+.topbar .grow { flex: 1; }
+.main { display: grid; grid-template-columns: 300px minmax(0, 1fr) 300px; min-height: 0; }
+
+/* ======================= library (left) ======================= */
+.library { background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+.lib-head { padding: var(--s4) var(--s4) var(--s3); display: grid; gap: var(--s3); border-bottom: 1px solid var(--border); }
+.lib-title { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; }
+.lib-list { overflow-y: auto; padding: var(--s2); }
+.m-card { width: 100%; text-align: left; border: 1px solid transparent; background: none; border-radius: var(--r-md);
+  padding: 10px 12px; display: grid; gap: 4px; margin-bottom: 2px; }
+.m-card:hover { background: var(--surface-3); }
+.m-card[aria-current="true"] { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.m-card .t { font-weight: 600; font-size: 13px; display: flex; justify-content: space-between; gap: 8px; }
+.m-card .s { font-size: 12px; color: var(--text-3); display: flex; gap: 10px; }
+
+/* ======================= controls ======================= */
+.input { width: 100%; height: 34px; padding: 0 10px 0 32px; border: 1px solid var(--border); border-radius: var(--r-md);
+  background: var(--surface-2) no-repeat 10px center; transition: border-color .15s; }
+.input:hover { border-color: var(--border-strong); }
+.input:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus); }
+.search-icon { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%2398a2b3' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E"); }
+.segmented { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface-3); border-radius: var(--r-md); }
+.segmented button { border: 0; background: none; padding: 5px 10px; border-radius: 7px; font-size: 12.5px; font-weight: 500;
+  color: var(--text-3); white-space: nowrap; }
+.segmented button:hover { color: var(--text); }
+.segmented button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+:root[data-theme="dark"] .segmented button[aria-pressed="true"] { background: var(--border-strong); }
+.segmented.full { display: flex; } .segmented.full button { flex: 1; }
+.icon-btn { width: 34px; height: 34px; border-radius: var(--r-md); border: 1px solid var(--border); background: var(--surface);
+  display: grid; place-items: center; color: var(--text-2); }
+.icon-btn:hover { background: var(--surface-3); }
+.select { height: 30px; border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 0 8px; font-size: 12.5px; }
+.label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-4); }
+
+/* ======================= workspace (centre) ======================= */
+.workspace { display: flex; flex-direction: column; min-height: 0; padding: var(--s5) var(--s6) 0; gap: var(--s4); }
+.m-header { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s4); flex-wrap: wrap; }
+.m-header h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -.02em; }
+.m-header .sub { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--text-2); }
+.pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.view-opts { display: flex; gap: var(--s3); align-items: flex-end; flex-wrap: wrap; }
+.field { display: grid; gap: 5px; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
+.player { padding: var(--s4) var(--s5); }
+.p-row { display: flex; align-items: center; gap: var(--s3); }
+.play { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; display: grid; place-items: center;
+  flex: 0 0 auto; box-shadow: 0 2px 6px color-mix(in srgb, var(--accent) 40%, transparent); transition: background .15s, transform .1s; }
+.play:hover { background: var(--accent-hover); } .play:active { transform: scale(.96); }
+.skip { width: 32px; height: 32px; border-radius: 50%; border: 0; background: none; color: var(--text-3); display: grid; place-items: center; }
+.skip:hover { background: var(--surface-3); color: var(--text); }
+.clock { font-size: 12.5px; color: var(--text-3); min-width: 96px; }
+.clock b { color: var(--text); font-weight: 600; }
+.p-row .grow { flex: 1; }
+
+.timeline { margin-top: var(--s4); position: relative; cursor: pointer; user-select: none; }
+.lane { display: grid; grid-template-columns: 40px 1fr; align-items: center; height: 22px; }
+.lane-name { font-size: 11.5px; font-weight: 600; }
+.lane-track { position: relative; height: 10px; border-radius: 5px; background: var(--track); }
+.seg { position: absolute; top: 0; height: 10px; border-radius: 3px; opacity: .9; }
+.lane.off { opacity: .25; }
+.progress-track { position: relative; height: 4px; border-radius: 2px; background: var(--track); margin: 10px 0 0 40px; }
+.progress-fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 2px; width: 0; }
+.playhead { position: absolute; top: -4px; bottom: 16px; width: 2px; background: var(--text); border-radius: 1px; pointer-events: none; }
+.playhead::before { content: ""; position: absolute; top: -3px; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--text); }
+.ticks { display: flex; justify-content: space-between; margin: 6px 0 0 40px; font-size: 11px; color: var(--text-4); }
+
+.toolbar { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+.toolbar .input { max-width: 300px; }
+.toolbar .grow { flex: 1; }
+.follow { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface); font-size: 12.5px; color: var(--text-3); }
+.follow[aria-pressed="true"] { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: var(--accent-soft); }
+.follow .live { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.follow[aria-pressed="true"] .live { animation: pulse 1.6s infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+
+.transcript { flex: 1; min-height: 0; overflow-y: auto; padding: 0 2px 40vh; margin: 0 calc(-1 * var(--s2)); scroll-behavior: smooth; }
+.turn { display: grid; grid-template-columns: 36px 1fr; gap: var(--s3); padding: 12px var(--s3); border-radius: var(--r-md);
+  border: 1px solid transparent; cursor: pointer; position: relative; transition: background .2s, border-color .2s, opacity .3s; margin: 0 var(--s2); }
+.turn:hover { background: var(--surface); }
+.turn.active { background: var(--surface); border-color: color-mix(in srgb, var(--spk) 55%, transparent); box-shadow: var(--shadow-md); }
+.turn.past { opacity: .6; } .turn.past:hover { opacity: 1; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 11.5px; font-weight: 700;
+  color: var(--spk); background: color-mix(in srgb, var(--spk) 14%, transparent); border: 1px solid color-mix(in srgb, var(--spk) 30%, transparent); }
+.turn.active .avatar { background: var(--spk); color: #fff; }
+.t-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-3); margin-bottom: 3px; }
+.t-meta .who { font-weight: 650; color: var(--text); font-size: 13px; }
+.tag { font-size: 11px; padding: 0 7px; height: 19px; display: inline-flex; align-items: center; border-radius: 6px; background: var(--surface-3); color: var(--text-3); }
+.tag.mix { background: var(--accent-soft); color: var(--accent-text); }
+.orig { font-size: 15px; line-height: 1.6; color: var(--text); }
+.en { font-size: 14px; line-height: 1.55; color: var(--text-2); margin-top: 4px; padding-left: 10px; border-left: 2px solid var(--border-strong); }
+.turn.active .en { border-left-color: var(--spk); }
+.mode-orig .en, .mode-en .orig { display: none; }
+.mode-en .en { color: var(--text); font-size: 15px; border-left: 0; padding-left: 0; margin-top: 0; }
+.t-bar { position: absolute; left: 12px; right: 12px; bottom: 5px; height: 2px; border-radius: 1px; background: var(--track); overflow: hidden; display: none; }
+.turn.active .t-bar { display: block; }
+.t-bar i { display: block; height: 100%; width: 0; background: var(--spk); }
+mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1px; }
+.resume { position: sticky; bottom: 16px; margin-left: auto; margin-right: 16px; display: none; }
+.empty, .state { text-align: center; color: var(--text-3); padding: 48px 16px; }
+.banner { padding: 10px 14px; border-radius: var(--r-md); background: var(--accent-soft); color: var(--accent-text); font-size: 13px; }
+
+/* ======================= insights (right) ======================= */
+.insights { border-left: 1px solid var(--border); background: var(--surface); overflow-y: auto; padding: var(--s5) var(--s4); display: grid; gap: var(--s6); align-content: start; }
+.section h3 { margin: 0 0 var(--s3); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-4); }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.stat { padding: 10px 12px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--border); }
+.stat .k { font-size: 11.5px; color: var(--text-3); display: flex; align-items: center; gap: 4px; }
+.stat .v { font-size: 18px; font-weight: 650; letter-spacing: -.01em; margin-top: 2px; }
+.stat .h { font-size: 11px; color: var(--text-4); }
+.spk-row { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 10px; padding: 6px 4px; border-radius: 8px; cursor: pointer; }
+.spk-row:hover { background: var(--surface-3); }
+.spk-row.off { opacity: .4; }
+.spk-row .avatar { width: 26px; height: 26px; font-size: 10.5px; }
+.bar { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 3px; }
+.spk-row .pct { font-size: 12px; color: var(--text-2); min-width: 36px; text-align: right; }
+.mixbar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--track); margin: 6px 0 8px; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-3); }
+.legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+.help { color: var(--text-4); cursor: help; }
+.kbd { font-size: 11px; color: var(--text-3); line-height: 2; }
+kbd { font: 11px var(--font); padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border); border-bottom-width: 2px; background: var(--surface-2); }
+
+/* skeleton */
+.skel { background: linear-gradient(90deg, var(--surface-3) 25%, var(--surface-2) 50%, var(--surface-3) 75%); background-size: 200% 100%;
+  animation: sh 1.2s infinite; border-radius: 8px; }
+@keyframes sh { to { background-position: -200% 0; } }
+
+/* responsive */
+@media (max-width: 1240px) { .main { grid-template-columns: 270px minmax(0, 1fr); } .insights { display: none; } }
+@media (max-width: 820px) { .main { grid-template-columns: 1fr; } .library { display: none; } .workspace { padding: var(--s4) var(--s4) 0; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"><svg width="16" height="16" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 20v-8M11 24V8M16 20v-8M21 26V6M26 19v-6"/></svg></span>
+      <span>BhashaMeet<small>Multilingual meeting intelligence</small></span>
+    </div>
+    <div class="grow"></div>
+    <div class="segmented" role="group" aria-label="Theme" id="theme">
+      <button data-v="system" title="Follow system">System</button>
+      <button data-v="light" title="Light">Light</button>
+      <button data-v="dark" title="Dark">Dark</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <!-- ============ library ============ -->
+    <aside class="library" aria-label="Meetings">
+      <div class="lib-head">
+        <div class="lib-title"><span>Meetings</span><span class="muted num" id="lib-count"></span></div>
+        <input class="input search-icon" id="lib-search" placeholder="Search meetings" aria-label="Search meetings">
+        <div class="segmented full" role="group" aria-label="Language" id="f-lang">
+          <button data-v="all" aria-pressed="true">All</button><button data-v="hi">Hindi</button><button data-v="kn">Kannada</button>
+        </div>
+        <div class="segmented full" role="group" aria-label="Recording condition" id="f-cond">
+          <button data-v="all" aria-pressed="true">All</button><button data-v="nf">Meeting</button><button data-v="ff">Far-field</button><button data-v="itw">Wild</button>
+        </div>
+      </div>
+      <nav class="lib-list" id="lib-list"></nav>
+    </aside>
+
+    <!-- ============ workspace ============ -->
+    <main class="workspace">
+      <div class="m-header">
+        <div>
+          <h1 id="m-title"><span class="skel" style="display:inline-block;width:240px;height:22px"></span></h1>
+          <div class="sub" id="m-pills"></div>
+        </div>
+        <div class="view-opts">
+          <label class="field"><span class="label">Transcript</span>
+            <span class="segmented" role="group" id="opt-pipeline"></span></label>
+          <label class="field"><span class="label">Translation</span>
+            <select class="select" id="opt-translator" aria-label="Translation model"></select></label>
+        </div>
+      </div>
+
+      <section class="card player" aria-label="Audio player">
+        <div class="p-row">
+          <button class="skip" id="back" title="Back 5 s (←)" aria-label="Back 5 seconds"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
+          <button class="play" id="play" title="Play / pause (Space)" aria-label="Play"><svg id="play-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+          <button class="skip" id="fwd" title="Forward 5 s (→)" aria-label="Forward 5 seconds"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 17l5-5-5-5M6 17l5-5-5-5"/></svg></button>
+          <span class="clock num" id="clock"><b>00:00</b> / 00:00</span>
+          <span class="grow"></span>
+          <select class="select" id="rate" aria-label="Playback speed" title="Playback speed">
+            <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+          </select>
+        </div>
+        <div class="timeline" id="timeline" aria-label="Speaker timeline — click to seek">
+          <div id="lanes"></div>
+          <div class="progress-track"><div class="progress-fill" id="pfill"></div></div>
+          <div class="playhead" id="playhead"></div>
+          <div class="ticks num" id="ticks"></div>
+        </div>
+        <audio id="audio" preload="metadata"></audio>
+      </section>
+
+      <div class="toolbar">
+        <input class="input search-icon" id="t-search" placeholder="Search transcript" aria-label="Search transcript">
+        <span class="segmented" role="group" aria-label="Show" id="t-mode">
+          <button data-v="both" aria-pressed="true">Both</button><button data-v="orig">Original</button><button data-v="en">English</button>
+        </span>
+        <span class="grow"></span>
+        <span class="muted num" id="t-count" style="font-size:12.5px"></span>
+        <button class="follow" id="follow" aria-pressed="true"><span class="live"></span>Follow audio</button>
+      </div>
+
+      <div class="transcript" id="transcript" aria-live="off"></div>
+    </main>
+
+    <!-- ============ insights ============ -->
+    <aside class="insights" aria-label="Meeting insights">
+      <section class="section"><h3>Overview</h3><div class="stat-grid" id="stats"></div></section>
+      <section class="section"><h3>Speakers</h3><div id="spk-list"></div></section>
+      <section class="section"><h3>Language mix</h3><div id="mix"></div></section>
+      <section class="section"><h3>Pipeline quality</h3><div class="stat-grid" id="quality"></div>
+        <p class="muted" style="font-size:11.5px;margin:8px 0 0">Errors of the automatic pipeline on this meeting, against human references. Lower is better.</p></section>
+      <section class="section"><h3>Shortcuts</h3>
+        <div class="kbd"><kbd>Space</kbd> play / pause &nbsp; <kbd>←</kbd><kbd>→</kbd> 5 s<br>Click a turn or the timeline to jump.</div></section>
+    </aside>
+  </div>
+</div>
+
+<script>
+"use strict";
+const PALETTE = ["#6366f1", "#0ea5e9", "#f59e0b", "#ec4899", "#10b981", "#8b5cf6", "#ef4444", "#14b8a6", "#84cc16"];
+const LANG = { hi: "Hindi", kn: "Kannada", "hi-en": "Hindi + English", "kn-en": "Kannada + English" };
+const COND = { nf: "Online meeting", ff: "Far-field room", itw: "In the wild" };
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const color = (s) => PALETTE[(parseInt(s.slice(1), 10) - 1) % PALETTE.length];
+const fmt = (t) => { t = Math.max(0, t || 0); return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(Math.floor(t % 60)).padStart(2, "0"); };
+const pct = (x) => (x == null ? "–" : (100 * x).toFixed(1) + "%");
+const store = { get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } },
+                set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+const state = { meetings: [], filter: { lang: "all", cond: "all", q: "" }, id: null,
+  pipeline: store.get("bm-pipeline", "system"), translator: store.get("bm-translator", "indic-translate-ctx8"),
+  data: null, hidden: new Set(), query: "", follow: true, lastKey: "" };
+const audio = $("audio"), list = $("transcript");
+
+/* ---------------- theme ---------------- */
+function applyTheme(pref) {
+  const dark = pref === "dark" || (pref === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  $("theme").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === pref));
+  store.set("bm-theme", pref);
+}
+$("theme").onclick = (e) => { if (e.target.dataset.v) applyTheme(e.target.dataset.v); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (store.get("bm-theme", "system") === "system") applyTheme("system"); });
+applyTheme(store.get("bm-theme", "system"));
+
+/* ---------------- segmented helper ---------------- */
+function segmented(node, onPick) {
+  node.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    node.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    onPick(b.dataset.v);
+  });
+}
+
+/* ---------------- library ---------------- */
+function renderLibrary() {
+  const { lang, cond, q } = state.filter;
+  const items = state.meetings.filter((m) => (lang === "all" || m.lang === lang) && (cond === "all" || m.condition === cond)
+    && (!q || m.id.includes(q) || (LANG[m.lang] || "").toLowerCase().includes(q) || COND[m.condition].toLowerCase().includes(q)));
+  $("lib-count").textContent = `${items.length} of ${state.meetings.length}`;
+  const nav = $("lib-list"); nav.replaceChildren();
+  if (!items.length) { nav.append(el("div", "empty", "No meetings match.")); return; }
+  for (const m of items) {
+    const b = el("button", "m-card"); b.setAttribute("aria-current", m.id === state.id);
+    const t = el("div", "t"); t.append(el("span", "", `${LANG[m.lang]} · ${COND[m.condition]}`), el("span", "muted num", fmt(m.duration)));
+    const s = el("div", "s"); s.append(el("span", "", m.id), el("span", "", `${m.speakers} speakers`), el("span", "", `${Math.round(100 * m.codemixed)}% mixed`));
+    b.append(t, s); b.onclick = () => openMeeting(m.id); nav.append(b);
+  }
+  const cur = nav.querySelector('[aria-current="true"]');
+  if (cur) cur.scrollIntoView({ block: "nearest" });
+}
+segmented($("f-lang"), (v) => { state.filter.lang = v; renderLibrary(); });
+segmented($("f-cond"), (v) => { state.filter.cond = v; renderLibrary(); });
+$("lib-search").oninput = (e) => { state.filter.q = e.target.value.trim().toLowerCase(); renderLibrary(); };
+
+/* ---------------- options ---------------- */
+function renderOptions(pipelines, translators) {
+  const p = $("opt-pipeline"); p.replaceChildren();
+  for (const x of pipelines) {
+    const b = el("button", "", x.key === "system" ? "Automatic" : "Human (gold)");
+    b.dataset.v = x.key; b.title = x.label; b.setAttribute("aria-pressed", x.key === state.pipeline); p.append(b);
+  }
+  segmented(p, (v) => { state.pipeline = v; store.set("bm-pipeline", v); openMeeting(state.id, true); });
+  const s = $("opt-translator"); s.replaceChildren();
+  for (const x of translators) { const o = el("option", "", x.label); o.value = x.key; o.selected = x.key === state.translator; s.append(o); }
+  s.onchange = () => { state.translator = s.value; store.set("bm-translator", s.value); openMeeting(state.id, true); };
+}
+
+/* ---------------- meeting ---------------- */
+async function openMeeting(id, keepTime) {
+  const t = keepTime ? audio.currentTime : 0, wasPlaying = keepTime && !audio.paused;
+  state.id = id; renderLibrary(); history.replaceState(null, "", "#" + id);
+  list.replaceChildren(el("div", "state", "Loading meeting…"));
+  const r = await fetch(`api/meeting/${encodeURIComponent(id)}?pipeline=${state.pipeline}&translator=${state.translator}`);
+  if (!r.ok) { list.replaceChildren(el("div", "state", "Could not load this meeting.")); return; }
+  const d = await r.json(); state.data = d; state.hidden.clear(); state.lastKey = "";
+  if (!audio.src.endsWith(d.audio)) { audio.src = d.audio; }
+  audio.addEventListener("loadedmetadata", () => { if (t) audio.currentTime = t; if (wasPlaying) audio.play(); }, { once: true });
+  if (keepTime && audio.readyState >= 1) { audio.currentTime = t; }
+  renderHeader(d); renderTimeline(d); renderInsights(d); renderTranscript(); tick(true);
+}
+
+function renderHeader(d) {
+  const meta = state.meetings.find((m) => m.id === d.id) || {};
+  $("m-title").textContent = `${LANG[d.lang]} meeting`;
+  const pills = $("m-pills"); pills.replaceChildren();
+  const add = (txt, dot) => { const p = el("span", "pill"); if (dot) p.append(el("span", "dot")); p.append(document.createTextNode(txt)); pills.append(p); };
+  add(COND[d.condition], true); add(fmt(d.duration)); add(`${d.speakers.length} speakers detected`); add(d.id);
+  document.title = `${LANG[d.lang]} meeting · ${d.id} — BhashaMeet`;
+}
+
+function renderTimeline(d) {
+  const lanes = $("lanes"); lanes.replaceChildren();
+  for (const s of d.speakers) {
+    const lane = el("div", "lane"); lane.dataset.s = s;
+    const name = el("span", "lane-name", s); name.style.color = color(s);
+    const track = el("div", "lane-track");
+    for (const t of d.turns) if (t.s === s) {
+      const seg = el("div", "seg"); seg.style.left = (100 * t.a / d.duration) + "%";
+      seg.style.width = Math.max(0.12, 100 * (t.b - t.a) / d.duration) + "%"; seg.style.background = color(s); track.append(seg);
+    }
+    lane.append(name, track); lanes.append(lane);
+  }
+  const ticks = $("ticks"); ticks.replaceChildren();
+  for (let i = 0; i <= 6; i++) ticks.append(el("span", "", fmt(d.duration * i / 6)));
+}
+$("timeline").addEventListener("click", (e) => {
+  const tr = $("timeline").querySelector(".lane-track"); if (!tr || !state.data) return;
+  const r = tr.getBoundingClientRect(); seek(state.data.duration * Math.min(Math.max(e.clientX - r.left, 0), r.width) / r.width);
+});
+
+function stat(k, v, h, help) {
+  const s = el("div", "stat"); const kk = el("div", "k", k);
+  if (help) { const q = el("span", "help", "ⓘ"); q.title = help; kk.append(q); }
+  s.append(kk, el("div", "v num", v)); if (h) s.append(el("div", "h", h)); return s;
+}
+function renderInsights(d) {
+  const talkTotal = d.speakers.reduce((a, s) => a + (d.talk[s] || 0), 0) || 1;
+  $("stats").replaceChildren(stat("Duration", fmt(d.duration)), stat("Turns", String(d.utts.length)),
+    stat("Speakers", `${d.speakers.length} / ${d.speakers_actual}`, "detected / actual"),
+    stat("Mixed speech", Math.round(100 * d.mix.mixed) + "%", "of words · human transcript",
+      "Share of words in turns that mix in English. Taken from the human transcript, because the ASR writes English words in Indic script."));
+  const sl = $("spk-list"); sl.replaceChildren();
+  for (const s of [...d.speakers].sort((a, b) => (d.talk[b] || 0) - (d.talk[a] || 0))) {
+    const row = el("div", "spk-row" + (state.hidden.has(s) ? " off" : "")); row.style.setProperty("--spk", color(s));
+    row.title = state.hidden.has(s) ? `Show ${s}` : `Hide ${s}`;
+    const bar = el("div", "bar"); const fill = el("i"); fill.style.width = (100 * (d.talk[s] || 0) / talkTotal) + "%"; fill.style.background = color(s); bar.append(fill);
+    row.append(el("span", "avatar", s), bar, el("span", "pct num", `${d.talk[s] || 0}%`));
+    row.onclick = () => { state.hidden.has(s) ? state.hidden.delete(s) : state.hidden.add(s); renderInsights(d); renderTranscript(); laneState(); };
+    sl.append(row);
+  }
+  const mx = $("mix"); mx.replaceChildren();
+  const mixed = Math.round(100 * d.mix.mixed), bar = el("div", "mixbar");
+  const a = el("i"); a.style.cssText = `width:${100 - mixed}%;background:var(--text-4)`; const b = el("i"); b.style.cssText = `width:${mixed}%;background:var(--accent)`;
+  bar.append(a, b);
+  const lg = el("div", "legend"); const l1 = el("span"); const s1 = el("i"); s1.style.background = "var(--text-4)"; l1.append(s1, document.createTextNode(`${LANG[d.lang]} only ${100 - mixed}%`));
+  const l2 = el("span"); const s2 = el("i"); s2.style.background = "var(--accent)"; l2.append(s2, document.createTextNode(`With English ${mixed}%`));
+  lg.append(l1, l2); mx.append(bar, lg);
+  $("quality").replaceChildren(
+    stat("DER", pct(d.metrics.DER), "who spoke when", "Diarization error rate: share of time with the wrong or no speaker"),
+    stat("cpWER", pct(d.metrics.cpWER), "who said what", "Speaker-attributed word error rate"));
+}
+function laneState() { document.querySelectorAll(".lane").forEach((l) => l.classList.toggle("off", state.hidden.has(l.dataset.s))); }
+
+/* ---------------- transcript ---------------- */
+function fillText(node, text) {
+  const q = state.query; node.replaceChildren();
+  if (!q) { node.textContent = text; return; }
+  const low = text.toLowerCase(); let i = 0, j;
+  while ((j = low.indexOf(q, i)) >= 0) { node.append(document.createTextNode(text.slice(i, j)), el("mark", "", text.slice(j, j + q.length))); i = j + q.length; }
+  node.append(document.createTextNode(text.slice(i)));
+}
+const cards = [];
+function renderTranscript() {
+  const d = state.data; if (!d) return;
+  list.replaceChildren(); cards.length = 0;
+  if (!d.translated) list.append(el("div", "banner", "No stored translation for this combination yet — showing the original only."));
+  const q = state.query;
+  const shown = d.utts.filter((u) => !state.hidden.has(u.s) && (!q || u.orig.toLowerCase().includes(q) || u.en.toLowerCase().includes(q)));
+  $("t-count").textContent = q || state.hidden.size ? `${shown.length} of ${d.utts.length} turns` : `${d.utts.length} turns`;
+  if (!shown.length) { list.append(el("div", "empty", "No turns match.")); return; }
+  const frag = document.createDocumentFragment();
+  for (const u of shown) {
+    const c = el("article", "turn"); c.style.setProperty("--spk", color(u.s));
+    const body = el("div");
+    const meta = el("div", "t-meta"); meta.append(el("span", "who", u.s), el("span", "num", `${fmt(u.a)}–${fmt(u.b)}`),
+      el("span", "tag" + (u.lang.includes("-") ? " mix" : ""), LANG[u.lang] || u.lang));
+    const orig = el("div", "orig"); orig.lang = u.lang.split("-")[0]; fillText(orig, u.orig);
+    body.append(meta, orig);
+    if (u.en) { const en = el("div", "en"); en.lang = "en"; fillText(en, u.en); body.append(en); }
+    const bar = el("div", "t-bar"); const fill = el("i"); bar.append(fill);
+    c.append(el("span", "avatar", u.s), body, bar);
+    c.onclick = () => { seek(u.a); audio.play(); };
+    frag.append(c); cards.push({ u, c, fill });
+  }
+  list.append(frag); state.lastKey = ""; tick(true);
+}
+$("t-search").oninput = (e) => { state.query = e.target.value.trim().toLowerCase(); renderTranscript(); };
+segmented($("t-mode"), (v) => { list.classList.remove("mode-orig", "mode-en"); if (v !== "both") list.classList.add("mode-" + v); });
+
+/* ---------------- playback sync ---------------- */
+function seek(t) { if (!state.data) return; audio.currentTime = Math.min(Math.max(t, 0), state.data.duration); tick(true); }
+function tick(force) {
+  const d = state.data; if (!d) return;
+  const t = audio.currentTime || 0, f = t / d.duration;
+  $("clock").replaceChildren(el("b", "", fmt(t)), document.createTextNode(` / ${fmt(d.duration)}`));
+  $("pfill").style.width = (100 * f) + "%";
+  const tr = $("timeline").querySelector(".lane-track");
+  if (tr) { const tl = $("timeline").getBoundingClientRect(), r = tr.getBoundingClientRect(); $("playhead").style.left = (r.left - tl.left + f * r.width - 1) + "px"; }
+  let first = null, key = "";
+  for (const x of cards) {
+    const on = x.u.a <= t && t < x.u.b;
+    x.c.classList.toggle("active", on); x.c.classList.toggle("past", x.u.b <= t);
+    if (on) { x.fill.style.width = (100 * (t - x.u.a) / Math.max(x.u.b - x.u.a, 0.01)) + "%"; key += x.u.i + ","; if (!first) first = x.c; }
+  }
+  if (state.follow && first && (key !== state.lastKey || force)) {
+    const r = first.getBoundingClientRect(), lr = list.getBoundingClientRect();
+    if (force || r.top < lr.top + 24 || r.bottom > lr.bottom - 64)
+      list.scrollTo({ top: list.scrollTop + r.top - lr.top - lr.height * 0.28, behavior: force ? "auto" : "smooth" });
+  }
+  state.lastKey = key;
+}
+(function loop() { if (!audio.paused) tick(false); requestAnimationFrame(loop); })();
+const PLAY = '<path d="M7 4.5v15l13-7.5z"/>', PAUSE = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
+audio.addEventListener("play", () => { $("play-icon").innerHTML = PAUSE; $("play").setAttribute("aria-label", "Pause"); });
+audio.addEventListener("pause", () => { $("play-icon").innerHTML = PLAY; $("play").setAttribute("aria-label", "Play"); });
+audio.addEventListener("seeked", () => tick(true));
+window.addEventListener("resize", () => tick(true));
+$("play").onclick = () => (audio.paused ? audio.play() : audio.pause());
+$("back").onclick = () => seek(audio.currentTime - 5);
+$("fwd").onclick = () => seek(audio.currentTime + 5);
+$("rate").onchange = (e) => (audio.playbackRate = +e.target.value);
+function setFollow(on) { state.follow = on; $("follow").setAttribute("aria-pressed", on); if (on) tick(true); }
+$("follow").onclick = () => setFollow(!state.follow);
+["wheel", "touchmove"].forEach((ev) => list.addEventListener(ev, () => { if (!audio.paused) setFollow(false); }, { passive: true }));
+document.addEventListener("keydown", (e) => {
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+  if (e.code === "Space") { e.preventDefault(); $("play").click(); }
+  else if (e.code === "ArrowRight") seek(audio.currentTime + 5);
+  else if (e.code === "ArrowLeft") seek(audio.currentTime - 5);
+});
+
+/* ---------------- boot ---------------- */
+(async function boot() {
+  const r = await fetch("api/meetings"); const j = await r.json();
+  state.meetings = j.meetings; renderOptions(j.pipelines, j.translators);
+  const fromHash = decodeURIComponent(location.hash.slice(1));
+  const first = state.meetings.find((m) => m.id === fromHash) || state.meetings.find((m) => m.condition === "nf") || state.meetings[0];
+  openMeeting(first.id);
+})();
+</script>
+</body>
+</html>
