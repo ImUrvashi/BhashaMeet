@@ -393,8 +393,20 @@ def _cmd_score_mt(args: argparse.Namespace) -> None:
 
 
 def _cmd_serve(args: argparse.Namespace) -> None:
+    import os
+    import socket
+
     import uvicorn
 
+    data = Path(os.environ.get("BHASHAMEET_DATA", ""))
+    if not (data / "references").is_dir():
+        raise SystemExit(f"BHASHAMEET_DATA={str(data)!r} has no references/ folder (wrong path?)")
+    with socket.socket() as s:
+        if s.connect_ex(("127.0.0.1", args.port)) == 0:
+            raise SystemExit(
+                f"Port {args.port} is already in use. If BhashaMeet is running, just open it "
+                "(./scripts/ui.sh status shows the links); otherwise use --port <other>."
+            )
     print(f"BhashaMeet UI on http://{args.host}:{args.port}  (forward the port to open it locally)")
     uvicorn.run("bhashameet.web:app", host=args.host, port=args.port, log_level="warning")
 

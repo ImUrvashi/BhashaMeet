@@ -24,11 +24,12 @@ A web app over the stored pipeline outputs (no GPU): meeting library, synced aud
 a speaker timeline, a transcript (speaker, language, original, English) that follows playback,
 and meeting insights. Light and dark themes.
 
-**1. Start it on the server** (the machine that holds the data):
+**1. Start it on the server** (the machine that holds the data). This is the only command needed:
 ```bash
-echo 'BHASHAMEET_DATA=/path/to/data' > .env    # once; .env is gitignored
-./scripts/ui.sh                                 # starts in the background and prints the links
+./scripts/ui.sh        # starts it in the background (or reports it is already running) and prints the links
 ```
+One-time setup: put your real data folder in a `.env` file at the repo root (gitignored), e.g.
+`echo 'BHASHAMEET_DATA=/data/<you>/bhashameet' > .env`. Replace the example path with yours.
 Also: `./scripts/ui.sh status | stop | restart`; another port: `PORT=8766 ./scripts/ui.sh`.
 (Equivalent foreground command: `uv run bhashameet serve --port 8765`.)
 
