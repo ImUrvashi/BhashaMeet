@@ -392,6 +392,45 @@ def _cmd_score_mt(args: argparse.Namespace) -> None:
     print(f"-> {out}")
 
 
+def _cmd_intel(args: argparse.Namespace) -> None:
+    from bhashameet.data.diarbench import REFERENCE_ID, to_native
+    from bhashameet.meeting_intelligence.llm import LocalLLM
+    from bhashameet.meeting_intelligence.runner import extract_meetings
+    from bhashameet.schemas import TranscriptDoc, TranslationDoc
+    from bhashameet.store import RunStore
+
+    cfg = load_config(args.config, args.set)
+    if not (cfg.models.llm and cfg.models.translation):
+        raise SystemExit("set --set models.llm=<name> and models.translation=<name>")
+    store = RunStore(cfg.paths.runs_dir, cfg.hash())
+    english = RunStore(cfg.paths.runs_dir, cfg.upstream("llm").hash())
+    if cfg.models.asr:  # system transcript of the upstream ASR run
+        source = RunStore(cfg.paths.runs_dir, cfg.upstream("translation", "llm").hash())
+
+        def utterances_for(sid):
+            return source.read(sid, TranscriptDoc).utterances
+    else:  # gold transcript (native script, tags removed)
+        source = RunStore(cfg.paths.data_root / "references", REFERENCE_ID)
+
+        def utterances_for(sid):
+            return [
+                u.model_copy(update={"text": to_native(u.text)})
+                for u in source.read(sid, TranscriptDoc).utterances
+            ]
+
+    def english_for(sid):
+        return {t.utt_id: t.text for t in english.read(sid, TranslationDoc).translations}
+
+    llm = LocalLLM(cfg.models.llm)
+    rows = shard_rows(_split_rows(args), args.shard)
+    info = extract_meetings(llm, rows, utterances_for, english_for, store, force=args.force)
+    info |= {"split": args.split, "shard": args.shard}
+    tag = args.shard.replace("/", "of")
+    store.root.mkdir(parents=True, exist_ok=True)
+    (store.root / f"intel_timing_{args.split}_{tag}.json").write_text(json.dumps(info, indent=1))
+    print(json.dumps(info))
+
+
 def _cmd_serve(args: argparse.Namespace) -> None:
     import os
     import socket
@@ -439,6 +478,7 @@ def main(argv: list[str] | None = None) -> None:
         ("score-sa", _cmd_score_sa, "score speaker-attributed ASR (cpWER/ORC-WER/tcpWER)"),
         ("translate", _cmd_translate, "translate transcripts (system ASR or gold) to English"),
         ("score-mt", _cmd_score_mt, "score translations (CometKiwi QE + diagnostics)"),
+        ("intel", _cmd_intel, "extract decisions/actions/questions/disagreements (local LLM)"),
     ):
         p = sub.add_parser(name, help=help_)
         p.add_argument("--split", choices=["dev", "test"], default="dev")
@@ -446,7 +486,7 @@ def main(argv: list[str] | None = None) -> None:
         p.add_argument("--limit", type=int, default=0, help="first N clips only (smoke tests)")
         p.add_argument("--manifest", type=Path, default=MANIFESTS / "diarbench.jsonl")
         p.add_argument("--split-file", type=Path, default=MANIFESTS / "diarbench_split.json")
-        if name in ("asr", "diarize", "translate"):
+        if name in ("asr", "diarize", "translate", "intel"):
             p.add_argument("--device", default="cuda:0")
             p.add_argument("--shard", default="0/1", help="i/n: run every n-th clip (one per GPU)")
             p.add_argument("--force", action="store_true", help="recompute cached outputs")

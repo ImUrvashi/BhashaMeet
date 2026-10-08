@@ -1,0 +1,25 @@
+You analyse a recorded multi-party conversation from India. Speakers talk in {language}, often mixed with English. Each line is one turn: [line] speaker (time) original text ‖ EN: English translation.
+The translation is machine-made and may contain errors; when they disagree, trust the original text.
+
+TRANSCRIPT
+{transcript}
+
+TASK
+Extract only what is actually said in this conversation. Many conversations are casual chats or interviews with no decisions or tasks: then return empty lists. Never invent items, owners or deadlines.
+
+- decisions: something the group settles or agrees on (not a mere suggestion). Include who supported or opposed it if stated.
+- action_items: a task someone will do. owner = the speaker responsible (or null if unclear). deadline = as said ("tomorrow", "by Friday") or null. strength, using the speaker's own words:
+    hedged    = possibility or attempt: "maybe", "I'll try", "if possible", "शायद", "ಬಹುಶಃ"
+    intended  = plan or intention, not yet a promise: "planning to", "going to", "सोच रहे हैं"
+    committed = clear promise: "I will do it", "मैं कर दूँगा", "ನಾನು ಮಾಡ್ತೀನಿ"
+    decided   = settled by the group: "we decided", "final है"
+  If unsure between two levels, choose the weaker one.
+- questions: substantive questions asked (skip greetings and "can you hear me").
+- disagreements: a topic where speakers take opposing positions. stances maps each involved speaker to "for", "against" or "neutral". consensus = true only if they explicitly reach agreement.
+- Every item must cite the line numbers ("lines") that support it. Write item text in English.
+
+Return ONLY a JSON object, no other text:
+{{"decisions": [{{"text": str, "lines": [int], "supporting_speakers": [str], "opposing_speakers": [str]}}],
+ "action_items": [{{"owner": str|null, "action": str, "deadline": str|null, "strength": str, "lines": [int]}}],
+ "questions": [{{"speaker": str, "text": str, "lines": [int]}}],
+ "disagreements": [{{"topic": str, "stances": {{str: str}}, "consensus": bool, "lines": [int]}}]}}

@@ -1,0 +1,128 @@
+import json
+
+import pytest
+
+from bhashameet.meeting_intelligence.extract import build_prompt, extract_json, parse_response
+from bhashameet.meeting_intelligence.runner import extract_meetings
+from bhashameet.schemas import MeetingIntelDoc, Utterance
+from bhashameet.store import RunStore
+
+
+def u(i, spk, start, text):
+    return Utterance(utt_id=f"m_{i}", speaker=spk, start=start, end=start + 2, lang="hi", text=text)
+
+
+UTTS = [
+    u(2, "SPEAKER_07", 9.0, "ठीक है, final है"),
+    u(0, "SPEAKER_07", 1.0, "हम शायद शुक्रवार तक कर पाएंगे"),
+    u(1, "Speaker D", 4.0, "मैं कल report भेज दूँगा"),
+    u(3, "Speaker D", 12.0, "   "),  # empty: not shown to the model
+]
+EN = {"m_0": "We might manage by Friday", "m_1": "I will send the report tomorrow"}
+
+
+def test_prompt_numbers_turns_in_time_order_and_relabels_speakers():
+    mt = build_prompt(UTTS, EN, "hi")
+    assert mt.line_to_utt == {1: "m_0", 2: "m_1", 3: "m_2"}
+    assert mt.label_to_speaker == {"S1": "SPEAKER_07", "S2": "Speaker D"}
+    assert "[1] S1 (00:01) हम शायद शुक्रवार तक कर पाएंगे ‖ EN: We might manage by Friday" in mt.prompt
+    assert "[3] S1 (00:09) ठीक है, final है" in mt.prompt and "Hindi" in mt.prompt
+
+
+def test_parse_maps_lines_and_speakers_and_drops_invented_refs():
+    mt = build_prompt(UTTS, EN, "hi")
+    raw = {
+        "decisions": [{"text": "Finalised", "lines": [3], "supporting_speakers": ["S1", "S9"]}],
+        "action_items": [
+            {
+                "owner": "S2",
+                "action": "Send report",
+                "deadline": "tomorrow",
+                "strength": "Committed",
+                "lines": [2],
+            },
+            {
+                "owner": "S1",
+                "action": "Finish by Friday",
+                "deadline": "Friday",
+                "strength": "hedged",
+                "lines": [1, 1, 99],
+            },
+            {"owner": "S1", "action": "Ghost task", "strength": "committed", "lines": [42]},
+            {"owner": "S1", "action": "Bad strength", "strength": "very sure", "lines": [1]},
+        ],
+        "questions": [{"speaker": "S7", "text": "Who?", "lines": [1]}],
+        "disagreements": [
+            {
+                "topic": "x",
+                "stances": {"S1": "for", "S2": "against"},
+                "consensus": False,
+                "lines": [1, 2],
+            }
+        ],
+    }
+    p = parse_response(raw, mt)
+    assert p.decisions[0].utt_ids == ["m_2"] and p.decisions[0].supporting_speakers == [
+        "SPEAKER_07"
+    ]
+    a1, a2 = p.action_items
+    assert (a1.owner, a1.strength, a1.utt_ids) == ("Speaker D", "committed", ["m_1"])
+    assert (a2.strength, a2.utt_ids, a2.deadline) == (
+        "hedged",
+        ["m_0"],
+        "Friday",
+    )  # dedup + drop 99
+    assert p.questions == []  # S7 does not exist
+    assert p.disagreements[0].stances == {"SPEAKER_07": "for", "Speaker D": "against"}
+    assert p.dropped["unknown line"] == 2  # 99 and 42
+    assert p.dropped["action_items: no valid lines"] == 1
+    assert p.dropped["action_items: invalid fields"] == 1  # "very sure"
+    assert p.dropped["unknown speaker"] == 2  # S9, S7
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '{"decisions": []}',
+        'Sure!\n```json\n{"decisions": []}\n```',
+        '<think>x</think> {"decisions": []} trailing',
+    ],
+)
+def test_extract_json_tolerates_wrappers(text):
+    assert extract_json(text) == {"decisions": []}
+
+
+def test_extract_json_rejects_non_json():
+    with pytest.raises(ValueError):
+        extract_json("no json here")
+
+
+class FakeLLM:
+    name = "fake"
+
+    def __init__(self, replies):
+        self.replies, self.calls = list(replies), 0
+
+    def generate(self, prompt):
+        self.calls += 1
+        return self.replies.pop(0), {"prompt_tokens": 10, "output_tokens": 5}
+
+
+def test_runner_retries_once_on_bad_json_and_stores_doc(tmp_path):
+    store = RunStore(tmp_path, "cfg")
+    good = json.dumps(
+        {
+            "action_items": [
+                {"owner": "S2", "action": "Send report", "strength": "committed", "lines": [2]}
+            ]
+        }
+    )
+    llm = FakeLLM(["not json", good])
+    info = extract_meetings(
+        llm, [{"sample_id": "m", "lang": "hi"}], lambda s: UTTS, lambda s: EN, store
+    )
+    doc = store.read("m", MeetingIntelDoc)
+    assert llm.calls == 2 and info["json_failures"] == 0 and info["clips_done"] == 1
+    assert doc.action_items[0].owner == "Speaker D"
+    log = json.loads((tmp_path / "cfg" / "m" / "meeting_intel_log.json").read_text())
+    assert log["prompt_tokens"] == 20  # both attempts counted
