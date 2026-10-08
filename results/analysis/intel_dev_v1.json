@@ -1,0 +1,28 @@
+{
+ "what": "Meeting intelligence (decisions, action items, questions, disagreements), dev split, 36 meetings",
+ "model": "Qwen/Qwen3.8-27B @ 1d4bf0f2, greedy, thinking off",
+ "prompt": "extract.v1",
+ "input": "transcript (human or automatic) + Indic-Translate meeting-context translation",
+ "runs": {"gold_transcript": "d28abfb7ea12", "system_transcript": "95818410df89"},
+ "reliability": {"json_failures": 0, "empty_outputs": 0, "dropped_references_gold": {"unknown speaker": 2},
+                 "median_seconds_per_meeting_gold": 44, "max_seconds": 233},
+ "counts_gold": {"decisions": 6, "action_items": 31, "questions": 234, "disagreements": 28,
+                 "meetings_with_decision_or_action": 17},
+ "action_item_strength_gold": {"intended": 15, "committed": 16, "hedged": 0, "decided": 0},
+ "manual_review_action_items_gold": {
+   "reviewer": "single non-native reviewer (assistant), indicative only",
+   "correct": 17, "right_item_wrong_strength_or_owner": 7, "wrong_or_unsupported": 7, "n": 31,
+   "strength_errors": {"inflated": 5, "deflated": 1},
+   "notable": ["conditional threat (agar...to) labelled committed",
+               "'sochat hai' (thinking of) labelled committed",
+               "deadline 'tomorrow' contradicted by speaker (needs 2-3 days)",
+               "Kannada habitual 'we take it ourselves' extracted as a task",
+               "negation lost in translation ('no need to call in advance' -> 'I'll call in advance') and followed by the LLM"]
+ },
+ "gold_vs_system_transcript": {
+   "method": "same item type, cited turns overlap in time within +-5 s (approximate)",
+   "gold_items_found_on_system": {"decisions": 0.67, "action_items": 0.71, "questions": 0.54, "disagreements": 0.54},
+   "system_items_supported_by_gold": {"decisions": 0.67, "action_items": 0.74, "questions": 0.83, "disagreements": 0.67},
+   "action_item_strength_agreement_on_matched": "16/22 (3 up, 3 down)"
+ }
+}
