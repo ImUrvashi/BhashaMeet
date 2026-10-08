@@ -6,7 +6,9 @@ BhashaMeet transcribes, attributes, translates and analyses meetings where peopl
 
 > **Research question:** Where do meeting-critical commitments, hedges, negations and disagreements get lost as code-mixed Indian-language meetings pass through diarization → ASR → translation → LLM summaries, and do standard metrics notice?
 
-**Status:** Stage 1 (building the MVP).
+**Status:** working pipeline on Indic DiarBench (Hindi, Kannada): speaker diarization → Indic ASR →
+translation → LLM meeting intelligence (decisions, action items, questions, disagreements), with a
+demo web UI. Next: prompt v2, a misinterpretation guard, and an end-to-end command for new recordings.
 
 ## Setup
 Requires [uv](https://docs.astral.sh/uv/) and an NVIDIA GPU (tested: RTX A6000, driver 550, CUDA 12.6 wheels).
@@ -59,16 +61,21 @@ places.
 ## Repository layout
 ```
 src/bhashameet/
-  schemas.py             Stage data contracts (pydantic): utterances, translations, meaning units, ...
-  config.py              YAML config + overrides + experiment hash
-  store.py               Stage outputs: runs/<config_hash>/<meeting_id>/<stage>.json
-  cli.py                 `bhashameet` command
-  asr/ diarization/ translation/ meeting_intelligence/ evaluation/ streaming/
-configs/                 Experiment configs (default.yaml)
-tests/                   pytest suite
-experiments/ results/    Ablation configs, JSON results
-data/ architecture/      Data manifests (no raw audio), diagrams
-frontend/                Demo UI
+  cli.py                  `bhashameet` command (prepare-diarbench, split, asr, diarize, translate,
+                          intel, score-*, serve)
+  config.py store.py schemas.py   Config + experiment hash, stage store, data contracts
+  data/                   DiarBench converter, dev/test split
+  asr/ diarization/       IndicConformer / Whisper; pyannote
+  translation/            IndicTrans2 (isolated env), Indic-Translate (+ meeting context)
+  meeting_intelligence/   LLM extraction (Qwen3.8-27B), versioned prompts
+  evaluation/             normalization, WER/CER, DER, cpWER, MT QE, bootstrap CIs
+  meeting_view.py web.py  Demo UI data layer + API
+frontend/index.html       Demo UI (single page)
+scripts/ui.sh             Start/stop the demo UI
+envs/                     Isolated environments (IndicTrans2, COMET)
+experiments/              Analyses and the independent stats audit
+results/                  JSON results (dev split)
+configs/ data/ tests/     Config, data manifests (no audio), pytest suite
 ```
 
 ## Builds on
@@ -77,3 +84,5 @@ frontend/                Demo UI
 - Indic-Translate — Bodhan AI and AI4Bharat (Indic Open Model License). Built with Indic-Translate from Bodhan AI / AI4Bharat.
 - IndicTrans2 — AI4Bharat (MIT)
 - CometKiwi (Unbabel, CC BY-NC-SA 4.0, research use) for reference-free translation quality
+- IndicConformer (AI4Bharat, MIT), pyannote `speaker-diarization-community-1` (CC BY 4.0),
+  Qwen3.8-27B (Apache-2.0)
