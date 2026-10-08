@@ -4,7 +4,16 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from bhashameet.meeting_view import _speaker_names, clip_metrics, load_manifest, load_meeting
+from bhashameet.meeting_view import (
+    MeetingView,
+    _speaker_names,
+    clip_metrics,
+    ensure_mp3,
+    load_manifest,
+    load_meeting,
+    player_payload,
+    render_player,
+)
 
 DATA = Path(os.environ.get("BHASHAMEET_DATA", "/data/urvashib/bhashameet"))
 
@@ -49,4 +58,42 @@ def test_app_renders_every_combination(monkeypatch):
             at.radio[1].set_value(pipeline)
             at.radio[2].set_value(translator).run()
             assert not at.exception, (pipeline, translator)
-            assert any("turns" in c.value for c in at.caption)
+            assert any(m.label == "Turns" for m in at.metric)
+
+
+def _view():
+    utts = pd.DataFrame(
+        {
+            "utt_id": ["u0", "u1"],
+            "speaker": ["S1", "S2"],
+            "start": [0.0, 2.0],
+            "end": [2.0, 2.1],
+            "lang": ["hi", "hi-en"],
+            "original": ["हाँ", "</script><b>x"],
+            "english": ["yes", ""],
+        }
+    )
+    turns = pd.DataFrame({"speaker": ["S1", "S2"], "start": [0.0, 2.0], "end": [2.0, 4.0]})
+    return MeetingView("m", {"duration_s": 4.0}, utts, turns, Path("m.wav"))
+
+
+def test_player_payload_shape():
+    p = player_payload(_view(), "/app/static/audio/m.mp3")
+    assert p["speakers"] == ["S1", "S2"] and p["talk"] == {"S1": 50, "S2": 50}
+    assert p["utts"][1]["b"] == pytest.approx(2.3)  # very short turn stretched to 0.3 s
+    assert p["duration"] == 4.0 and len(p["turns"]) == 2
+
+
+def test_render_player_cannot_break_out_of_script():
+    html = render_player(player_payload(_view(), "x.mp3"), Path("frontend/player.html"))
+    assert "__DATA__" not in html
+    assert html.count("</script>") == 1  # only the template's own closing tag
+
+
+@pytest.mark.skipif(not (DATA / "runs").exists(), reason="pipeline outputs not available")
+def test_ensure_mp3_is_cached(tmp_path):
+    wav = DATA / "datasets/indic-diarbench/audio/hindi_001.wav"
+    first = ensure_mp3(wav, tmp_path)
+    mtime = first.stat().st_mtime
+    assert first.suffix == ".mp3" and first.stat().st_size > 10_000
+    assert ensure_mp3(wav, tmp_path).stat().st_mtime == mtime  # not re-encoded

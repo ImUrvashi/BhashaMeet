@@ -7,6 +7,7 @@ gold transcripts (oracle) or a system pipeline run. Loads no models: only stored
 from __future__ import annotations
 
 import json
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -116,3 +117,66 @@ def clip_metrics(sample_id: str, results: Path = Path("results")) -> dict:
             if c["sample_id"] == sample_id and c["ref_format"] == "min":
                 out["cpWER"] = c["cp_errors"] / c["ref_words"]
     return out
+
+
+def ensure_mp3(wav: Path, out_dir: Path) -> Path:
+    """Cached 64 kbps mono MP3 of a meeting (about 14 MB for 30 min vs 57 MB WAV)."""
+    out = out_dir / f"{wav.stem}.mp3"
+    if not out.exists():
+        out_dir.mkdir(parents=True, exist_ok=True)
+        tmp = out.with_suffix(".tmp.mp3")
+        cmd = [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-i",
+            str(wav),
+            "-ac",
+            "1",
+            "-codec:a",
+            "libmp3lame",
+            "-b:a",
+            "64k",
+            str(tmp),
+        ]
+        subprocess.run(cmd, check=True)
+        tmp.replace(out)
+    return out
+
+
+def player_payload(view: MeetingView, audio_url: str) -> dict:
+    """Everything the synced player needs, as plain JSON."""
+    u, t = view.utterances, view.turns
+    speakers = sorted(set(t.speaker) | set(u.speaker), key=lambda s: int(s[1:]))
+    talk = (t.end - t.start).groupby(t.speaker).sum()
+    total = talk.sum() or 1.0
+    return {
+        "audio": audio_url,
+        "duration": float(view.meta["duration_s"]),
+        "speakers": speakers,
+        "talk": {s: round(100 * talk.get(s, 0.0) / total) for s in speakers},
+        "turns": [
+            {"s": r.speaker, "a": round(r.start, 2), "b": round(r.end, 2)} for r in t.itertuples()
+        ],
+        "utts": [
+            {
+                "i": i,
+                "s": r.speaker,
+                "a": round(r.start, 2),
+                "b": round(max(r.end, r.start + 0.3), 2),  # keep very short turns visible
+                "lang": r.lang,
+                "orig": r.original,
+                "en": r.english,
+            }
+            for i, r in enumerate(u.itertuples())
+        ],
+    }
+
+
+def render_player(payload: dict, template: Path, theme: str = "light") -> str:
+    """Fill the HTML template; `</` is escaped so text can never close the script tag."""
+    data = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+    html = template.read_text(encoding="utf-8")
+    html = html.replace("__THEME__", "dark" if theme == "dark" else "light")
+    return html.replace("__DATA__", data)  # last, so transcript text is never rewritten

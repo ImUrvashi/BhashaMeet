@@ -2,16 +2,17 @@
 
     BHASHAMEET_DATA=/path/to/data uv run streamlit run frontend/app.py
 
-Shows one meeting from the stored pipeline outputs: audio, who spoke when, and a transcript
-with speaker, language, original text and English translation.
+Shows one meeting from the stored pipeline outputs: a synced audio player with a speaker
+timeline, and a transcript (speaker, language, original, English) that follows playback.
+Needs `server.enableStaticServing` (set in .streamlit/config.toml) for the audio files.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
-import altair as alt
 import streamlit as st
+import streamlit.components.v1 as components
 
 from bhashameet.data.split import load_split
 from bhashameet.meeting_view import (
@@ -19,8 +20,11 @@ from bhashameet.meeting_view import (
     PIPELINES,
     TRANSLATORS,
     clip_metrics,
+    ensure_mp3,
     load_manifest,
     load_meeting,
+    player_payload,
+    render_player,
 )
 
 st.set_page_config(page_title="BhashaMeet", page_icon="🗣️", layout="wide")
@@ -60,72 +64,57 @@ with st.sidebar:
     )
     pipeline = st.radio("Transcript", list(PIPELINES))
     translator = TRANSLATORS[st.radio("Translation", list(TRANSLATORS))]
-    show_original = st.toggle("Show original text", value=True)
 
 view = meeting(sample_id, pipeline, translator)
 u = view.utterances
 
 # ---- header and metrics -------------------------------------------------------------------
-st.header(f"{sample_id} — {LANG_NAMES[view.meta['lang']]}, {CONDITIONS[view.meta['condition']]}")
+STATIC = Path(__file__).parent / "static"
+st.markdown(
+    """<style>
+    .block-container {padding-top: 1.6rem; max-width: 1200px;}
+    [data-testid="stMetric"] {background: var(--secondary-background-color); border-radius: 12px;
+        padding: 10px 14px;}
+    [data-testid="stMetricLabel"] p {font-size: 0.8rem; opacity: .75;}
+    h2 {margin-bottom: .2rem !important;}
+    </style>""",
+    unsafe_allow_html=True,
+)
+st.subheader(f"{LANG_NAMES[view.meta['lang']]} meeting · {CONDITIONS[view.meta['condition']]}")
+st.caption(
+    f"{sample_id} · transcript: {pipeline.split(':')[0].lower()} · translation: "
+    f"{[k for k, v in TRANSLATORS.items() if v == translator][0]}"
+)
 cols = st.columns(5)
 cols[0].metric("Duration", fmt_time(view.meta["duration_s"]))
-cols[1].metric("Speakers (gold)", view.meta["num_speakers"])
-cols[2].metric("Speakers found", view.turns.speaker.nunique())
+cols[1].metric(
+    "Speakers",
+    f"{view.turns.speaker.nunique()} / {view.meta['num_speakers']}",
+    help="Detected by the pipeline / actual (gold)",
+)
+cols[2].metric("Turns", len(u))
 scores = clip_metrics(sample_id)
 cols[3].metric(
     "DER",
     f"{100 * scores['DER']:.1f}%" if "DER" in scores else "–",
-    help="Diarization error rate of the system pipeline on this meeting",
+    help="Diarization error rate of the system pipeline on this meeting (lower is better)",
 )
 cols[4].metric(
     "cpWER",
     f"{100 * scores['cpWER']:.1f}%" if "cpWER" in scores else "–",
-    help="Speaker-attributed word error rate of the system pipeline",
+    help="Speaker-attributed word error rate of the system pipeline (lower is better)",
 )
-
-st.audio(str(view.audio))
-
-# ---- who spoke when ------------------------------------------------------------------------
-st.subheader("Who spoke when")
-timeline = (
-    alt.Chart(view.turns)
-    .mark_bar(height=14)
-    .encode(
-        x=alt.X("start:Q", title="time (s)"),
-        x2="end:Q",
-        y=alt.Y("speaker:N", title=None, sort=sorted(view.turns.speaker.unique())),
-        color=alt.Color("speaker:N", legend=None),
-        tooltip=[
-            "speaker",
-            alt.Tooltip("start:Q", format=".1f"),
-            alt.Tooltip("end:Q", format=".1f"),
-        ],
-    )
-    .properties(height=40 + 22 * view.turns.speaker.nunique())
-)
-st.altair_chart(timeline, width="stretch")
-
-# ---- transcript ------------------------------------------------------------------------------
-st.subheader("Transcript")
 if not u.english.str.len().any():
-    st.info("No stored translation for this pipeline/translator combination yet.")
-speakers = sorted(u.speaker.unique(), key=lambda s: int(s[1:]))
-picked = st.multiselect("Speakers", speakers, default=speakers)
-query = st.text_input("Search (original or English)")
-shown = u[u.speaker.isin(picked)]
-if query:
-    q = query.lower()
-    shown = shown[
-        shown.original.str.lower().str.contains(q, regex=False)
-        | shown.english.str.lower().str.contains(q, regex=False)
-    ]
-st.caption(f"{len(shown)} of {len(u)} turns")
-for r in shown.head(400).itertuples():
-    with st.container(border=True):
-        st.markdown(f"**{r.speaker}** · {LANG_NAMES.get(r.lang, r.lang)} · `{fmt_time(r.start)}`")
-        if show_original:
-            st.markdown(r.original)
-        if r.english:
-            st.markdown(f"**EN:** {r.english}")
-if len(shown) > 400:
-    st.caption("Showing the first 400 turns; narrow with speakers or search.")
+    st.info("No stored translation for this transcript/translator combination yet.")
+
+# ---- synced player + transcript ---------------------------------------------------------------
+with st.spinner("Preparing audio…"):
+    ensure_mp3(view.audio, STATIC / "audio")
+payload = player_payload(view, f"/app/static/audio/{view.audio.stem}.mp3")
+theme = getattr(st.context.theme, "type", None) or "light"  # follow Streamlit, not the OS
+html = render_player(payload, Path(__file__).with_name("player.html"), theme)
+components.html(html, height=860)
+st.caption(
+    "Click a turn or the timeline to jump · Space play/pause · ←/→ ±5 s · "
+    "scrolling pauses auto-follow. Highlighting is per turn (no word timestamps yet)."
+)
