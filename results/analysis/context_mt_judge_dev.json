@@ -1,0 +1,1504 @@
+{
+ "what": "Blind LLM-judge panel: meeting-context (indic-translate-ctx8) vs utterance-level (indic-translate) translation, gold transcript input, dev",
+ "status": "triage only: LLM judges (3 per item, majority), not native-speaker annotation",
+ "sample": "120 changed pairs (60 hi, 60 kn), source >= 4 words, <= 6 per recording, all 36 dev recordings, seed 42; judges saw up to 4 previous turns, no QE scores, A/B order alternated per item and judge",
+ "majority_verdicts": {
+  "hi": {
+   "ctx": 23,
+   "utt": 11,
+   "tie": 26
+  },
+  "kn": {
+   "tie": 20,
+   "ctx": 24,
+   "utt": 15,
+   "split": 1
+  }
+ },
+ "context_vs_utterance_decided": {
+  "context_wins": 47,
+  "utterance_wins": 26,
+  "two_sided_sign_test_p": 0.0186
+ },
+ "meaning_difference_types_by_winner": {
+  "pronoun_or_person": {
+   "ctx": 10,
+   "utt": 6
+  },
+  "addition_or_hallucination": {
+   "utt": 7,
+   "ctx": 5
+  },
+  "other_meaning": {
+   "utt": 13,
+   "ctx": 27
+  },
+  "omission": {
+   "ctx": 12,
+   "utt": 12
+  },
+  "negation": {
+   "ctx": 6,
+   "utt": 1
+  },
+  "agent_or_role": {
+   "ctx": 6,
+   "utt": 5
+  },
+  "hedge_or_modality": {
+   "ctx": 2,
+   "utt": 2
+  },
+  "named_entity": {
+   "ctx": 5,
+   "utt": 4
+  },
+  "number_or_date": {
+   "ctx": 3
+  }
+ },
+ "pairwise_judge_agreement": 0.894,
+ "raw_position_picks": {
+  "A": 105,
+  "B": 119,
+  "tie": 134
+ },
+ "per_item": {
+  "hindi_047_0083": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "Source 'like he's' refers to a person; A renders it as 'like this'.",
+    "Source 'लाइक हीज' means 'like he's'; B changes it to 'like this' and loses the person reference.",
+    "Source 'like he's' is kept by A, while B changes it to 'like this' and loses the person reference."
+   ]
+  },
+  "hindi_047_0090": {
+   "votes": [
+    "utt",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "A leaves most of the Hindi untranslated (romanized) and repeats a clause; B actually translates it.",
+    "B leaves most of the turn as untranslated Hindi and repeats a clause; A translates the meaning correctly.",
+    "B mostly transliterates the Hindi instead of translating it and repeats a clause; A gives a faithful English rendering."
+   ]
+  },
+  "hindi_047_0124": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Identical wording; only punctuation differs.",
+    "The two are identical apart from punctuation.",
+    "The two are identical apart from punctuation."
+   ]
+  },
+  "hindi_049_0001": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "'Kya lagti hai vo tumhari' asks what she is to you (relationship); B mistranslates it as 'what does she look like' and drops 'by the way'.",
+    "'क्या लगती है वो तुम्हारी' asks what she is to you, not 'what does she look like'; A also drops 'to you'.",
+    "A mistranslates 'kya lagti hai vo tumhari' (what is she to you) as 'What does she look like?', while B keeps the relationship question."
+   ]
+  },
+  "hindi_049_0003": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "Source says the speaker meant the slap not for Runa but for Rajiv; A wrongly says the slap came from Runa/Rajiv, reversing the agent.",
+    "Source says the slap was meant not for Runa but for Rajiv; B turns this into the slap coming from Runa or Rajiv.",
+    "B says the slap was 'from Rajiv', reversing the meaning that the speaker slapped Rajiv rather than Runa; A keeps it."
+   ]
+  },
+  "hindi_053_0058": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Identical apart from the final period.",
+    "The two are identical except for the final period.",
+    "Identical except for the final period."
+   ]
+  },
+  "hindi_053_0069": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "'heads' vs transliterated 'Mukhiyas' refer to the same village office.",
+    "'Mukhiyas' and 'heads' name the same village leaders.",
+    "'Mukhiyas' and 'heads' name the same village headmen, so the meaning is the same."
+   ]
+  },
+  "hindi_053_0162": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "B invents 'different kinds of proteins' and a causal link not in the fragmented source; A stays literal.",
+    "Source says '(our health) stays active'; A changes it to 'it keeps us active' and adds 'different kinds of proteins'.",
+    "A completes the fragmented source with 'different kinds of proteins, which also keeps us healthy' and recasts it as 'keeps us active', while B stays with the source's fragments."
+   ]
+  },
+  "hindi_056_0043": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Only the article differs.",
+    "The only difference is the article 'the'.",
+    "Only the article differs."
+   ]
+  },
+  "hindi_056_0059": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "'Used for good' vs 'used properly' and 'ending' vs 'disappearing' are equivalent wording choices.",
+    "'Used properly' vs 'used for good' and 'disappearing' vs 'ending' carry the same meaning.",
+    "'Used properly/disappearing' and 'used for good/ending' carry the same meaning."
+   ]
+  },
+  "hindi_041_0019": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "B drops 'regarding cancer' (awareness about cancer) and recasts 'वो भी' as a conditional 'Even if'.",
+    "A drops 'that too, regarding cancer' (the awareness framing) and mistranslates 'वो भी' as 'Even if'; B keeps it.",
+    "B drops 'that too, regarding cancer' (वो भी कैंसर के प्रति), which A keeps."
+   ]
+  },
+  "hindi_043_0003": {
+   "votes": [
+    "utt",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "B omits the one-level TLIF procedure and the 'we' agent of the operation, and says 'to that level' instead of 'at that level'; A keeps them, garbled as 'levelilisation'.",
+    "A omits the one-level TLIF procedure and wrongly treats 'Uncle' as a vocative addressee; B garbles it as 'levelilisation' but keeps the procedure and the subject right.",
+    "B leaves out the one-level TLIF procedure; A at least renders it, even though garbled as 'levelilisation'."
+   ]
+  },
+  "hindi_043_0008": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "B drops 'ठीक' (okay).",
+    "A drops 'ठीक' (okay); B keeps it.",
+    "B drops 'ठीक' (okay); otherwise the two are the same."
+   ]
+  },
+  "hindi_044_0004": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "A turns the statement/question 'you brought it from him' into an imperative 'bring it from there'.",
+    "Source says 'you brought this uniform from them'; B turns it into an imperative 'bring' and drops the subject 'you'.",
+    "A turns 'you brought this uniform from him' into an imperative 'bring this uniform from there'."
+   ]
+  },
+  "hindi_044_0019": {
+   "votes": [
+    "utt",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "A adds 'I'm sleeping at nine', which is not in the source and contradicts the context.",
+    "B invents 'I'm sleeping at nine, nine, nine' from the stutter 'सुआ सुआ सुआ'; A only skips the disfluency.",
+    "A adds 'I'm sleeping at nine', which contradicts the context; B keeps only what was said."
+   ]
+  },
+  "hindi_044_0021": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Same meaning; only a contraction differs.",
+    "A and B differ only in using a contraction.",
+    "Same meaning; only the contraction differs."
+   ]
+  },
+  "hindi_045_0002": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Same meaning; only punctuation and contractions differ.",
+    "A and B have the same content and differ only in punctuation.",
+    "Same content; only punctuation and wording differ."
+   ]
+  },
+  "hindi_045_0021": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both say the biopic comes when the speaker is fifty or sixty-something; 'and' vs 'or' is a minor wording choice.",
+    "'or' versus a literal 'and' for 'fifty and sixty something' does not change the intended meaning.",
+    "Same meaning; the and/or difference reflects the ambiguous code-mixed 'और'."
+   ]
+  },
+  "hindi_045_0026": {
+   "votes": [
+    "utt",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "A omits 'आएगा' (someone will come).",
+    "B drops 'आएगा' (someone will come).",
+    "A drops 'आएगा' (will come); B keeps it."
+   ]
+  },
+  "hindi_047_0063": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "A drops the hedge 'I think' (and the opening 'या').",
+    "B drops the hedge 'I think'; A keeps it, though it renders 'या' (yeah) as 'Or'.",
+    "A drops the hedge 'I think', which B keeps."
+   ]
+  },
+  "hindi_066_0004": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "tie"
+   ],
+   "notes": [
+    "Source uses inclusive 'अपन/अपने को' (we); A keeps 'we' while B shifts to 'you', though A drops 'आपकी बात' (your point).",
+    "The source uses 'अपन/अपने' (we/us). A keeps first-person 'we', while B switches to generic 'you/your'.",
+    "Both convey the same point; A's generic 'you' and B's 'we' for अपन are equivalent generic references."
+   ]
+  },
+  "hindi_066_0007": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both say no one uses mobiles properly because there are many bad things on them.",
+    "Both say that no one uses mobiles properly because they contain many bad things.",
+    "Both say no one uses mobiles properly because there are many bad things on them."
+   ]
+  },
+  "hindi_067_0005": {
+   "votes": [
+    "utt",
+    "utt",
+    "ctx"
+   ],
+   "notes": [
+    "B correctly renders 'हिस्सा' as share (though adds 'husband'), while A's 'comes to the right side' misreads it.",
+    "A mistranslates 'वणारे हिस्सा में आवे' as 'comes to the right side'. B keeps 'share' but wrongly adds 'husband'.",
+    "A invents 'the husband' as the one whose share it is and adds 'should be done'; B keeps the woman as the referent, though 'right side' mistranslates 'share'."
+   ]
+  },
+  "hindi_067_0006": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "A's 'it's not really necessary' contradicts the point that women should not be left uneducated; B is wrong ('silent') but does not reverse the stance.",
+    "A ends with 'it's not really necessary', which contradicts the speaker's point that women's education is necessary. B's last clause is also off but does not contradict it.",
+    "B's 'it's not really necessary' contradicts the speaker's point that education is necessary; A is also inaccurate ('silent') but does not reverse the stance."
+   ]
+  },
+  "hindi_074_0038": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Identical meaning, differing only in punctuation.",
+    "The two are identical except for punctuation and capitalization.",
+    "The two are the same apart from punctuation."
+   ]
+  },
+  "hindi_074_0129": {
+   "votes": [
+    "ctx",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "B keeps 'मतलब' (I mean) and 'special' for ख़ास; A drops the discourse marker, but the core question is the same.",
+    "'Best friends' and 'special friends' both render 'ख़ास दोस्त'. B also keeps the filler 'मतलब' ('I mean').",
+    "Both ask what kind of close friends; B drops only the discourse marker 'I mean'."
+   ]
+  },
+  "hindi_074_0174": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both convey not having watched the old ones and watching the recap on YouTube/Netflix.",
+    "Both say the recap is available on YouTube and Netflix and gives an idea of what happened.",
+    "Both say the speaker hasn't seen the old ones and that recaps on YouTube and Netflix give an idea of what happened."
+   ]
+  },
+  "hindi_074_0275": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "Source asks whether lomdi is some animal; A's 'Is there an animal?' changes the question.",
+    "The source asks whether 'लोमड़ियाँ' is some kind of animal. A turns this into a question about whether an animal is present.",
+    "The source asks whether foxes are some kind of animal; B turns this into asking whether an animal exists."
+   ]
+  },
+  "hindi_074_0552": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both say you have to forget about it once you invest.",
+    "Both say that once you invest, you have to forget about it.",
+    "Both say you have to forget about it once you've invested."
+   ]
+  },
+  "hindi_079_0006": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "'सुकून हेरा गइल बा' means peace is lost; A's 'The peace is seen' is wrong.",
+    "'हेरा गइल' means 'is lost'. B's 'Peace is gone' is right, while A's 'The peace is seen' is wrong.",
+    "हेरा गइल means 'lost', so A's 'Peace is gone' is right and B's 'The peace is seen' is wrong."
+   ]
+  },
+  "hindi_079_0012": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "The source means 'when the oil lamp burned, there was peace'; B mistranslates it as a conditional need for a lamp.",
+    "A correctly renders 'when the oil lamp burned there was peace'; B invents a conditional 'if there is a need for a lamp'.",
+    "Source says there was peace when the oil lamp burned; A mistranslates it as 'if there is a need for a lamp'."
+   ]
+  },
+  "hindi_079_0068": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "'बुआ' is Auntie; A wrongly addresses the listener as 'Sir'.",
+    "The speaker addresses 'बुआ'. B renders it correctly as 'Auntie', while A changes it to 'Sir'.",
+    "B addresses the listener as 'Sir' instead of 'बुआ' (Auntie); the rest of the meaning is close."
+   ]
+  },
+  "hindi_079_0081": {
+   "votes": [
+    "utt",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "A turns the statement 'there is a difference' into a normative 'there should be'; B keeps the assertion but renders हैसियत loosely as 'reality'.",
+    "A turns the statement 'there is a difference' into a prescriptive 'there should be'. B keeps the statement, though 'reality' only loosely renders 'हैसियत' (status).",
+    "B turns the factual 'there is a difference' into a normative 'there should be'; A only loosely renders हैसियत as 'reality'."
+   ]
+  },
+  "hindi_079_0094": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "A mistranslates बुआ as 'mother-in-law', puts the future conditional in the past tense, and says 'everyone' where the source means 'everything'.",
+    "A mistranslates 'बुआ' as 'mother-in-law', puts the event-manager clause in the past, and turns 'everything looks' into 'everyone looks'. B keeps all of these right.",
+    "B mistranslates बुआ as 'mother-in-law', changes the conditional future to the past ('It was convenient'), and says 'everyone' instead of 'everything'."
+   ]
+  },
+  "hindi_082_0017": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "The two are identical except for 'think' vs 'feel'.",
+    "The only difference is 'think' versus 'feel'.",
+    "The two are identical apart from 'feel' versus 'think'."
+   ]
+  },
+  "hindi_082_0053": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "A says the salary 'goes down' rather than goes away, adds 'rent', and changes 'can't do anything' to 'no matter what you do'; B is closer, despite the awkward wording.",
+    "A changes 'salary goes' to 'goes down', adds 'rent', and turns 'can't do anything' into 'no matter what you do'. B stays closer to the source.",
+    "B changes 'salary goes' to 'goes down', adds 'rent', and changes the meaning of 'won't be able to do anything'."
+   ]
+  },
+  "hindi_084_0005": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both give the same steps and the 'no brokers/middlemen' point; only the wording differs.",
+    "Both give the same steps and the same point about not needing brokers or middlemen. The differences are only in wording.",
+    "Both convey: go to the Panchayat office, fill the form, give photos, it gets made, and no middlemen."
+   ]
+  },
+  "hindi_084_0008": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "खतवे means a bank account, which A wrongly renders as 'treasury'.",
+    "'खतवे' means the bank account, which B gets right; A mistranslates it as 'treasury'.",
+    "B mistranslates खाता (account) as 'treasury'; A keeps the account, though it renders धर-पकड़ loosely."
+   ]
+  },
+  "hindi_084_0040": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both convey the speaker recognizing Amrit Sarovar; only the wording differs.",
+    "Both acknowledge Amrit Sarovar with 'yes, yes'. The differences in the opening interjection are only stylistic.",
+    "Both are an acknowledgment of Amrit Sarovar followed by 'yes, yes' and differ only in wording."
+   ]
+  },
+  "hindi_084_0051": {
+   "votes": [
+    "ctx",
+    "tie",
+    "ctx"
+   ],
+   "notes": [
+    "A drops the discourse marker 'देख' (Look); otherwise the two match, so this is a minor difference.",
+    "Both convey that at least a hundred days are guaranteed. A drops the discourse marker 'Look', which does not change the meaning.",
+    "B drops the discourse marker 'देख' (Look); the rest is equivalent."
+   ]
+  },
+  "hindi_056_0063": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both translations say the same thing; B's 'don't even know it' is only a wording difference.",
+    "Both say identity theft and fraud are happening without the person knowing; only wording differs.",
+    "Both translate the turn the same way; 'don't even know it' only adds emphasis."
+   ]
+  },
+  "hindi_056_0067": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both say people have become addicted to the internet; the second sentences differ only in wording.",
+    "Both convey that people have become addicted to the internet.",
+    "Both say people are addicted to the internet; the second sentence differs only in wording."
+   ]
+  },
+  "hindi_064_0005": {
+   "votes": [
+    "tie",
+    "ctx",
+    "tie"
+   ],
+   "notes": [
+    "Same meaning; A keeps 'like that' (ऐसा) a little more literally, but the point is unchanged.",
+    "B keeps 'talent like that' (ऐसा ही टैलेंट), which A drops; the rest matches.",
+    "Both give the same point: show talent in studies, not in reels. B drops the loose 'aisa hi', which is minor."
+   ]
+  },
+  "hindi_064_0008": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "The source says there is no point; B's 'what's the point' keeps that negative sense, while A's yes/no question 'Is there any point' weakens it.",
+    "The source asserts there is no point; A's rhetorical 'what's the point' keeps that, while B's 'Is there any point?' reads as an open question.",
+    "The source says there is no point; B's 'what's the point' keeps that, while A's yes/no question 'Is there any point' weakens the negative claim."
+   ]
+  },
+  "hindi_064_0009": {
+   "votes": [
+    "tie",
+    "tie",
+    "utt"
+   ],
+   "notes": [
+    "Both misread the idiom 'कहाँ से कहाँ' (how far the kids have come in their studies) as a question about where they study, so they are equally unfaithful.",
+    "Both misread the idiom कहाँ से कहाँ (kids have progressed a lot) as a question about location, and both render the second clause similarly.",
+    "Both misread 'kahan se kahan' (how far the kids have come); B's 'studying from' is closer, and 'doesn't matter' better fits 'koi matlab nahi'."
+   ]
+  },
+  "hindi_064_0018": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "B keeps 'थोड़ो थोड़ो' (a little), which A drops.",
+    "A keeps 'at least a little' (थोड़ो थोड़ो), which B drops.",
+    "A drops 'thodo thodo' (at least a little), which B keeps."
+   ]
+  },
+  "hindi_065_0004": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "B wrongly turns the source into 'it's not right to say they should study', reversing the speaker's claim that they should study.",
+    "A wrongly says it is 'not right to say they should study', reversing the meaning; B correctly says child labour is not right and they should study.",
+    "B reverses the meaning to 'it's not right to say they should study', while the source says child labour isn't right and they should study."
+   ]
+  },
+  "hindi_065_0007": {
+   "votes": [
+    "utt",
+    "utt",
+    "ctx"
+   ],
+   "notes": [
+    "A wrongly says 'we' but keeps that the families get jobs; B drops the families and changes 'progress' to 'grow up', so A changes less meaning.",
+    "Both have flaws, but B keeps the key condition that the government must employ the children's families, while A says the children themselves get employment and 'grow up'; B's 'we' is a pronoun error.",
+    "A wrongly makes the subject 'we' instead of the children; B keeps 'they' but loses 'their families' as the ones who get employment."
+   ]
+  },
+  "hindi_065_0011": {
+   "votes": [
+    "utt",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "A adds an obligation ('should bring') and changes the last question to 'who knows what will come out', while B keeps 'which one, what is coming out'.",
+    "B adds 'should' and changes 'what do they know about which scheme is coming out' into a generic 'who knows what will come out'; A is closer on both points.",
+    "A adds 'should' and turns the last clause into 'who knows what will come out'; B keeps 'what's coming out of which one'."
+   ]
+  },
+  "hindi_066_0001": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "The only difference is 'For example' versus 'Like'.",
+    "They are identical except for 'Like' vs 'For example'.",
+    "They are identical except 'For example' vs 'Like'."
+   ]
+  },
+  "hindi_036_0050": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "The only difference is 'for' vs 'at' five hundred each; the meaning is the same.",
+    "Near-identical; only 'at' vs 'for' and 'half the' vs 'half of the' differ.",
+    "Only 'for' vs 'at' and 'half of' vs 'half' differ; same meaning (both share the same mistranslation of the laborers not agreeing)."
+   ]
+  },
+  "hindi_036_0052": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "B keeps the speaker's repetition of the amount; both give the same figure of 2.75 lakh, so the meaning is the same.",
+    "B drops only the speaker's verbatim repetition of the amount; the stated amount is the same.",
+    "B keeps the speaker's repetition of the amount; the amount and meaning are identical."
+   ]
+  },
+  "hindi_036_0070": {
+   "votes": [
+    "utt",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "A drops 'हमने कहा' and merges the threatener's 'we are BJP agents' into the speaker's own words; B keeps the two speakers apart.",
+    "B drops 'we said' and 'also', making the speaker claim to be a BJP agent, where the source has the threatener say that and the speaker reply.",
+    "A has the speakers calling themselves 'BJP agents' and drops 'we said'; in the source the threatener claims to be the BJP agent and the speakers reply that they too are BJP voters."
+   ]
+  },
+  "hindi_039_0039": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "'People there' and 'people from there' mean the same thing.",
+    "'People from there' and 'people there' mean the same here.",
+    "'people there' vs 'people from there' mean the same."
+   ]
+  },
+  "hindi_039_0060": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "The only differences are a small tense change ('became easy' vs 'is easy') and wording.",
+    "'It's easy' and 'It became easy', and 'made a picture' and 'made it a picture', differ only in wording.",
+    "'It became easy' vs 'It's easy' and 'made it a picture' vs 'made a picture' are minor wording differences."
+   ]
+  },
+  "hindi_039_0062": {
+   "votes": [
+    "utt",
+    "utt",
+    "ctx"
+   ],
+   "notes": [
+    "B turns 'पापा' into 'my father', which is not supported since S3 is talking about the film character; A uses 'his father' but turns 'खुली गई' into 'he really did'.",
+    "A wrongly makes it 'my father' (the speaker's father); B correctly ties the father to the subject, though it flattens the garbled final phrase.",
+    "A turns 'in real life too she opened up' into 'he really did [convince him]' and drops the real-life point; B keeps it, though it wrongly adds 'my father'."
+   ]
+  },
+  "hindi_039_0086": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "A keeps 'it happened just a few days ago'; B changes it to 'it has been a few days'. Both garble 'दलीज' (likely dowry), but B invents 'a good response'.",
+    "B keeps 'it happened just a few days ago'; both garble 'dalij' (likely dowry), with A inventing 'a good response' and B a person named 'Dilij'.",
+    "A correctly says it happened just a few days ago (though it misreads the dowry as a name, 'Dilij'); B weakens the time phrase and invents 'a good response'."
+   ]
+  },
+  "hindi_041_0000": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "'The cure is awareness' and 'for people to be aware of it' say the same thing.",
+    "'for people to be aware of it' and 'awareness' convey the same cure; the rest is wording.",
+    "'awareness' vs 'for people to be aware of it' and 'conducted' vs 'took out' a rally carry the same meaning."
+   ]
+  },
+  "hindi_041_0008": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "The question is put to the interviewee ('you'); B wrongly makes the subject 'he'.",
+    "The question is put to the interviewee, so 'you' is right; A wrongly makes it 'he'.",
+    "The question is put to the guests being interviewed ('you'), and B wrongly makes it 'he'."
+   ]
+  },
+  "hindi_041_0010": {
+   "votes": [
+    "utt",
+    "utt",
+    "ctx"
+   ],
+   "notes": [
+    "B leaves out 'that you should know more about it' and 'even today'; A keeps both, though it uses 'I/you' where 'we/them' fits better.",
+    "A leaves out the message 'you should know more about it', which B keeps, though B renders the plural 'we' as 'I'.",
+    "The source continues 'we want to inform them'; A changes it to 'I want to inform you', while B keeps the right pronouns but cuts 'that you should know more' down a little and drops 'even'."
+   ]
+  },
+  "kannada_029_0042": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both say everyone fears Sira Taluk because 'you have'; only the wording differs.",
+    "Both say everyone fears Sira Taluk because 'you have'; only wording differs.",
+    "Both say everyone fears Sira Taluk; only the wording differs."
+   ]
+  },
+  "kannada_029_0076": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "A turns 'nine hundred, thousand feet' into 'nine hundred thousand', while B keeps 900 and 1000 feet.",
+    "A turns 'nine hundred, thousand feet' into 'nine hundred thousand', while B keeps 900 and 1000 feet correctly.",
+    "B merges the numbers into 'nine hundred thousand'; A correctly has 650 becoming 900 and then a thousand feet."
+   ]
+  },
+  "kannada_029_0099": {
+   "votes": [
+    "utt",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "B adds 'we dug for others', which comes from the previous turn and is not in the current one.",
+    "B adds 'we dug for others' from the previous turn and drops 'that's why', while A follows the fragment.",
+    "A adds 'we dug for others', which comes from the previous turn and is not in the current turn; B keeps the fragment 'said it failed, that's why we'."
+   ]
+  },
+  "kannada_030_0004": {
+   "votes": [
+    "utt",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "A renders the tank brand Sintex as 'water synthetics' and drops 'how cleanly', while B keeps the tank meaning and 'very cleanly'.",
+    "A mistranslates Sintex (water tank) as 'water synthetics' and drops 'how cleanly'. B keeps both, though it adds a slight 'we remember'.",
+    "B mistranslates 'Sintex' (a water tank) as 'water synthetics' and drops 'how cleanly'; A renders both correctly."
+   ]
+  },
+  "kannada_032_0013": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both give the same trips, the same 'alone but with family' statement and the same disclaimer; the small wording differences ('do it' vs 'do everything') do not change the meaning.",
+    "Both give the same trips and the same 'alone/with family' reading. A's 'do it' and B's 'do everything' are only small wording differences.",
+    "The two differ only slightly ('if you need all these' vs 'if we need to', 'everything' vs 'it'), and the overall meaning is the same, including a shared error."
+   ]
+  },
+  "kannada_032_0025": {
+   "votes": [
+    "utt",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "A garbles the opening into 'stopped a car on Instagram' and drops 'one day' and 'sorry', while B keeps both; both mistranslate the quoted complaint.",
+    "Both garble the quote, but A's 'stopped a car on Instagram' is nonsensical, while B keeps 'one day' and 'sorry'. B does mistranslate the complaint as 'blocking the way'.",
+    "B invents 'stopped a car on Instagram' and drops the apology; both garble 'you've stopped coming', but A distorts less."
+   ]
+  },
+  "kannada_032_0037": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both say they apply pressure based on views; the differences are only wording.",
+    "Both say they apply pressure for full views; B's added 'them' is implied by the source.",
+    "Both say they pressurize over full views; only the wording differs."
+   ]
+  },
+  "kannada_034_0027": {
+   "votes": [
+    "utt",
+    "ctx",
+    "utt"
+   ],
+   "notes": [
+    "A changes 'we got our first option and we worked with them' to 'they', getting the key agent wrong; B keeps 'we' but translates Sundar as 'Beautiful' and weakens 'no second option' to 'not many'.",
+    "B turns Sundar into 'Beautiful Sir' and changes 'no one was a second option' to 'not many'. A keeps both but shifts 'we' to 'they'.",
+    "B wrongly says 'they' got and worked with the first-choice people (the source says 'we'); A keeps 'we' but mistranslates Sundar as 'Beautiful' and weakens 'no one was a second option'."
+   ]
+  },
+  "kannada_034_0064": {
+   "votes": [
+    "tie",
+    "tie",
+    "ctx"
+   ],
+   "notes": [
+    "The source means 'we have experienced it many times'; A is a meaningless fragment and B wrongly says 'like this for a while', so neither is faithful.",
+    "The source means 'it has happened to us many times'. A is a truncated fragment and B wrongly says 'like this for a while', so neither is faithful.",
+    "The source means 'it has happened to us many times'; A at least conveys repeated experience, while B is a fragment that renders 'sumaaru' as 'about'."
+   ]
+  },
+  "kannada_046_0001": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "'Has many uses' and 'very useful' express the same idea.",
+    "'Very useful' and 'has many uses' convey the same meaning.",
+    "'It has many uses' and 'It is very useful' mean essentially the same thing."
+   ]
+  },
+  "kannada_046_0007": {
+   "votes": [
+    "utt",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "The source says 'no worry even if everything is lost'; A keeps the idea of loss, but B's 'don't worry about everything' changes the meaning.",
+    "Source says 'even if everything is lost, no worry'; A's 'I don't worry about everything' distorts this, B's 'what's lost' keeps it.",
+    "'ಎಲ್ಲಾ ಹೋದ್ರು ಚಿಂತೆ ಇಲ್ಲ' means 'no worry even if everything is lost'. A keeps this as 'what's lost', but B's 'I don't worry about everything' changes the meaning."
+   ]
+  },
+  "kannada_046_0009": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both give the same second-hand knowledge chain with only wording differences.",
+    "Both render the same content with only sentence-splitting differences.",
+    "Both give the same meaning and differ only in sentence splitting."
+   ]
+  },
+  "kannada_046_0010": {
+   "votes": [
+    "tie",
+    "tie",
+    "ctx"
+   ],
+   "notes": [
+    "Both render the same content; 'we have a course' versus 'we offer courses' is only a wording difference.",
+    "Both are near-identical; 'we offer courses' vs 'we have a course' is a minor wording difference for 'we made courses'.",
+    "'ನಾವು ಕೋರ್ಸ್ ಮಾಡಿ ಒಂದೊಂದು ಕೋರ್ಸಿಗೆ' means we created multiple courses. B's 'we offer courses' keeps that, while A's singular 'we have a course' does not; this is a minor difference."
+   ]
+  },
+  "kannada_053_0023": {
+   "votes": [
+    "tie",
+    "tie",
+    "ctx"
+   ],
+   "notes": [
+    "Both say the same thing; A keeps the tag 'right?', which does not change the meaning.",
+    "Same meaning; B only adds the tag 'right?' reflecting the source's -alva.",
+    "A keeps the tag question 'right?' from 'ಅಲ್ವಾ', which B drops; the difference is minor."
+   ]
+  },
+  "kannada_053_0046": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both say vegetable prices and rates have gone up.",
+    "Both say vegetable prices/rates have risen; differences are wording only.",
+    "Both say the vegetable prices have gone up and differ only in wording."
+   ]
+  },
+  "kannada_053_0062": {
+   "votes": [
+    "utt",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "The source asks how the cabbage plant could fall so that it needs tying up; A wrongly turns 'tie' into 'plant', while B keeps the tying but drops 'cabbage'.",
+    "B mistranslates 'lift and tie it' as 'how to plant it', while A keeps the tying sense though it drops 'cabbage'.",
+    "'ಎತ್ ಕಟ್ಟಕ್ಕೆ' refers to tying or staking the plant. B keeps the tying sense; A mistranslates it as 'how to plant it', although A keeps 'cabbage', which B leaves out."
+   ]
+  },
+  "kannada_054_0116": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "The source says 'someone' plays the DJ music; A makes the DJs the ones playing, while B keeps 'someone' as the agent.",
+    "Source says 'someone plays the DJ'; B makes 'DJs' the agent playing something.",
+    "In the source, someone else plays the DJ music. A wrongly makes the DJs the ones who play, while B keeps 'someone will play'."
+   ]
+  },
+  "kannada_054_0229": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "The source means 'you don't know who your MLA is?'; B wrongly makes the speaker the one who doesn't know, while A keeps 'you' as the person asked but drops the negation.",
+    "A wrongly says 'I don't know' when the speaker chides that the listener doesn't know their MLA; B keeps 'you' though it loses the negation.",
+    "The source means 'you don't know who your town's legislator is?' B wrongly makes it 'I don't know'. A keeps the question aimed at 'you' but drops the 'don't know'."
+   ]
+  },
+  "kannada_054_0295": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "The source says the siblings live in Gulbarga itself; A wrongly says 'I am not in Gulbarga'.",
+    "Source says they live in Gulbarga itself; B wrongly says 'I am not in Gulbarga'.",
+    "'ಗುಲ್ಬರ್ಗದಲ್ಲೇ ಇರದು' means the siblings live in Gulbarga. A wrongly renders it as 'I am not in Gulbarga'. B gets it right, apart from adding 'there' twice."
+   ]
+  },
+  "kannada_069_0009": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "The source says you would carry off the chairs from there, which A keeps; B changes this to grabbing a chair and sitting there.",
+    "The source says you would carry off the chairs if left to them; B keeps that, while A turns it into grabbing a chair to sit on.",
+    "A keeps 'you'd take away the chairs there', while B changes it to 'grab a chair and sit there'."
+   ]
+  },
+  "kannada_069_0010": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "A invents rupees and a crop; B keeps the chairs and the 'four to us' even though its wording is rough.",
+    "B invents rupees and a crop; A keeps the chairs and the four given to us.",
+    "A invents 'rupees' and 'crop', while B keeps the chairs being brought and 'four' given to us."
+   ]
+  },
+  "kannada_069_0014": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "In the source the friend said he would come and the speaker is waiting; B wrongly says the friend came and said he would sit.",
+    "B correctly says the friend said he was coming, so the speaker is sitting; A garbles this into the friend coming and saying he would sit.",
+    "In A, the friend said he was coming. B wrongly has the friend coming and saying he would sit."
+   ]
+  },
+  "kannada_071_0189": {
+   "votes": [
+    "utt",
+    "utt",
+    "ctx"
+   ],
+   "notes": [
+    "B drops that Kiran is listening and turns Kiran into the person who should get the message; A keeps Kiran hearing it but misreads the first clause as a condition.",
+    "The source says Kiran is listening; B keeps that, while A makes Kiran the person who should have been messaged.",
+    "A mistranslates 'whoever did it did it' as 'if you do'. B gets that right but drops 'Kiran is listening' and makes Kiran the person who should have been messaged."
+   ]
+  },
+  "kannada_071_0256": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both say to invite them for a meal and that it is new; the only difference is how they handle the unclear word 'perna'.",
+    "Both say to call them for food; the unclear ending 'perna' is left untranslated in A and glossed in B, with no clear difference in meaning.",
+    "Both say 'call them for a meal, this is new'. B only transliterates the unclear word."
+   ]
+  },
+  "kannada_071_0282": {
+   "votes": [
+    "utt",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "The source says lunch was not good so the speaker got hungry; B flips this to 'I had a good meal for lunch'.",
+    "A flips the negation ('had a good meal' instead of the lunch not being proper); B keeps the hunger and the order.",
+    "B flips 'lunch wasn't proper' into 'I had a good meal for lunch' and drops the hunger, while A keeps 'I was hungry'."
+   ]
+  },
+  "kannada_071_0285": {
+   "votes": [
+    "utt",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "A invents ordering food and 'feeling like a ghost' and changes the subject to I; B stays closer to 'you have to make it and eat it'.",
+    "B invents ordering food and 'feeling like a ghost'; A is vague but adds nothing.",
+    "A invents 'I'll order food' and 'feeling like a ghost'. B is vague but adds nothing that isn't in the source."
+   ]
+  },
+  "kannada_073_0040": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both give the same distance and travel time; B only repeats 'yes'.",
+    "Both give thirty kilometers and about two and a half hours.",
+    "Both give 30 km and about two and a half hours. They differ only in wording."
+   ]
+  },
+  "kannada_073_0116": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "B drops the name Praveen, which the speaker uses to address the person.",
+    "A drops the name Praveen, which B keeps.",
+    "B drops the person being addressed, Praveen."
+   ]
+  },
+  "kannada_073_0161": {
+   "votes": [
+    "utt",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "B drops the name Yashwant, which the speaker uses to address the person; the rest of the meaning is the same.",
+    "A drops the addressee's name Yashwant, which B keeps.",
+    "B drops the name Yashwant, which A keeps."
+   ]
+  },
+  "kannada_034_0068": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "A keeps the image disappearing and the grain-like noise that looked like mosquitoes; B drops both and says images appeared 'like a mosquito'.",
+    "B correctly says the image went bad with grainy noise; A drops the graininess and wrongly says images appeared saying 'it's a mosquito'.",
+    "A keeps that the image was lost and grain-like noise appeared, while B drops the grains and garbles this into images that look like mosquitoes."
+   ]
+  },
+  "kannada_037_0002": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "The source says 'you are making'. A's 'I'm making' wrongly makes the guest speaker the filmmaker, and B correctly has many people inviting him.",
+    "The source says 'you (the team) are making' the film; B's 'I'm making' contradicts the speaker being a guest, while A's 'we' is closer.",
+    "The source means 'you are making'. A's 'I'm making' wrongly makes the guest speaker the filmmaker, and only B keeps that many people invite him."
+   ]
+  },
+  "kannada_037_0004": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "The only difference is punctuation.",
+    "Same meaning; only the punctuation differs.",
+    "Same meaning; B only lacks punctuation."
+   ]
+  },
+  "kannada_037_0009": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both translate the name Mridula as 'soft story', and otherwise differ only in wording.",
+    "Both render the title Mrudula as 'soft story'; otherwise the meaning is identical.",
+    "Both turn the name Mrudula into 'soft story' and are otherwise the same."
+   ]
+  },
+  "kannada_037_0019": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "B treats 'I' as a separate person who leads a normal life. A keeps the woman's quoted resolve to lead a normal life, with society's acceptance as the open question.",
+    "B keeps the structure 'if the same astray woman says she'll lead a normal life, will society accept it — a big question'; A garbles this into society accepting the woman 'and I'.",
+    "B makes 'I' a separate person who leads a normal life, while A keeps 'I' as the woman's own quoted resolve to lead a normal life and the question of whether society accepts it."
+   ]
+  },
+  "kannada_043_0001": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "The source says 'like frequency, so'. A wrongly turns it into the question 'what is the frequency'.",
+    "The source means 'like frequency, so'; B wrongly turns it into the question 'what is the frequency'.",
+    "The source says 'like frequency, so'; A wrongly turns it into the question 'what is the frequency'."
+   ]
+  },
+  "kannada_043_0035": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "A keeps the role name 'Peramadi' (Sundar Krishna Urs's role); B drops it and implies he played Sundar Krishna Urs himself.",
+    "B keeps that the role was Sundar Krishna Urs's Peramadi; A drops Peramadi and makes Sundar Krishna Aras the role.",
+    "A keeps that he played Peramadi, Sundar Krishna Urs's role, while B says he played Sundar Krishna Aras himself and drops Peramadi."
+   ]
+  },
+  "kannada_043_0052": {
+   "votes": [
+    "ctx",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "A adds a spurious 'is that' that makes the line read like a question. B keeps it as a statement.",
+    "Both say post-production is still going on, so let's see mid-Feb or so; the differences are only small wording ones.",
+    "Both say post-production is still going on and give mid-February as a possible date; A's 'is that' is only a disfluency."
+   ]
+  },
+  "kannada_044_0009": {
+   "votes": [
+    "utt",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "A makes 'they' the ones who know and garbles Karunadu to 'Karuna'. B keeps Karunadu, though it also drops 'knows'.",
+    "The source says 'Karnataka knows'. A drops the knower. B wrongly says 'they know' and truncates Karunadu to 'Karuna', which is the worse distortion.",
+    "Both garble the line. A wrongly makes 'they' the ones who know and cuts Karunadu to 'Karuna', while B keeps Karunadu and drops 'knows'."
+   ]
+  },
+  "kannada_044_0081": {
+   "votes": [
+    "ctx",
+    "utt",
+    "ctx"
+   ],
+   "notes": [
+    "A says the responsibility is to ensure they become household names, though they already have. B correctly ties the responsibility to keeping the love and trust they earned.",
+    "B correctly says 'we will try to further increase the love and trust to maintain that'; A wrongly makes the love and trust the thing that made everyone a household name.",
+    "A distorts the responsibility into making sure they become household names, while B keeps that it is about keeping the love and trust that made them household names."
+   ]
+  },
+  "kannada_054_0351": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both say 'look, taste/try it once next time'; 'try' vs 'taste' is only a wording difference in this food context.",
+    "Both render 'look, try/taste it once next time'; 'try' vs 'taste' is a wording difference.",
+    "Both render 'look, try/taste it once next time' with the same meaning."
+   ]
+  },
+  "kannada_054_0382": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both translate the line as the same question; B only adds the speaker tag and punctuation.",
+    "Same question; A only carries the speaker tag.",
+    "Both ask 'do you do makeup daily'; B only carries the speaker tag."
+   ]
+  },
+  "kannada_067_0001": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "A keeps 'they seize it if the loan isn't paid, so I cleared the loan and took it'; B wrongly says he is paying off the loan and getting rid of the car.",
+    "A wrongly says he is paying off the loan and getting rid of the car; B correctly says he cleared the loan on a seized car and took it.",
+    "A keeps the point that the speaker cleared the loan and took the seized vehicle, while B wrongly says 'paying off the loan and getting rid of it'."
+   ]
+  },
+  "kannada_067_0014": {
+   "votes": [
+    "ctx",
+    "utt",
+    "ctx"
+   ],
+   "notes": [
+    "B correctly says a new Splendor should cost about 1 lakh 10 thousand; A garbles it as 'there should be a new Splendor of' that amount.",
+    "A drops 'now' (ಈಗ); otherwise both give the same price estimate.",
+    "B correctly gives the price of a new Splendor as about 1.1 lakh, while A garbles it into 'there should be a new Splendor of'."
+   ]
+  },
+  "kannada_067_0015": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "Both get the meaning wrong, but A keeps 'thirty or forty thousand'. B drops 'thousand', adds 'fifty' and says 'last' where the source says 'saved'.",
+    "A adds 'fifty' and garbles the meaning; B keeps 30-40 thousand but says 'cost' instead of 'saved'. Both are flawed, but B is less wrong.",
+    "Both garble the turn, but B adds 'fifty' and 'last', while A keeps 'planned' and the thirty-forty thousand (though it says 'cost' where the source means 'saved')."
+   ]
+  },
+  "kannada_067_0016": {
+   "votes": [
+    "tie",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "Both drop 'not like that' and 'to the hometown'. Each invents a different ending ('let's take that' vs 'that's what I was thinking'), and neither is closer to the source.",
+    "A invents 'that's what I was thinking'; B's 'let's take that' is closer to the source's talk of taking the RX to the village.",
+    "A keeps 'that R-X' as something to act on, while B makes up 'that's what I was thinking'; both drop 'to the village'."
+   ]
+  },
+  "kannada_068_0001": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "A keeps 'finished all the work' (though it renders 'came early' as 'coming soon'); B reverses this to 'going to work'.",
+    "A says he is going to work; B correctly says the work is finished, though its tense is off.",
+    "A keeps 'all the work is done', while B reverses it to 'I'm going to work'."
+   ]
+  },
+  "kannada_068_0002": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "A adds 'tomorrow', which is not in the source; B correctly says 'in the evening'.",
+    "B adds 'tomorrow', which is not in the source.",
+    "A adds 'tomorrow', which is not in the source; B correctly says 'in the evening'."
+   ]
+  },
+  "kannada_068_0009": {
+   "votes": [
+    "utt",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "B keeps the link between the bat and Rajan, going to the ground here, and taking the bike in the evening; A invents 'where are you going with the bat' and 'meet up with you'.",
+    "A, though garbled, keeps Raja, the ground, the evening and the bike; B invents 'where are you going with the bat' and drops the bike.",
+    "B keeps the bat being with Rajan and the plan to go to the ground by bike in the evening, while A makes up a question about where someone is going with the bat."
+   ]
+  },
+  "kannada_069_0001": {
+   "votes": [
+    "utt",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "In the source the listener took the speaker along and fed him. A keeps that ('take me and feed me', though as a command); B reverses it to 'I took them and had food'.",
+    "In A, the speaker took 'them' and ate, which reverses the roles; B keeps that the friend took the speaker and fed him, though as an imperative.",
+    "A keeps that the listener took the speaker along and fed him (though wrongly as a command), while B reverses it to 'I took them and had food'."
+   ]
+  },
+  "kannada_029_0083": {
+   "votes": [
+    "tie"
+   ],
+   "notes": [
+    "Same question about water problems in drought years."
+   ]
+  },
+  "kannada_073_0169": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "The source says the speaker worked at a previous company called Cadmax; B wrongly says it is the first time they have worked for a company.",
+    "A wrongly says 'the first time I've worked for a company'; B correctly says the speaker previously worked for a company called Cadmax.",
+    "The source says the speaker previously worked at Cadmax; B wrongly says it is the first time they have worked for a company."
+   ]
+  },
+  "kannada_083_0018": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "The source asks which town the listener is from; A turns it into a question about their name.",
+    "The source asks which town the listener is from; B wrongly asks for their name.",
+    "The source asks which town the listener is from; A asks for their name instead."
+   ]
+  },
+  "kannada_087_0005": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "A keeps 'nothing', Manjunath and the proposal to go somewhere on Sunday; B drops these and asks whether anything is going on.",
+    "A drops 'nothing' and 'Manjunath' and turns the Sunday outing suggestion into a question about events; B keeps both and the outing intent.",
+    "A keeps 'nothing', the name Manjunath and the Sunday outing proposal; B drops the name and turns it into asking whether anything is happening on Sunday."
+   ]
+  },
+  "kannada_087_0006": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both ask the other person to say what their Sunday plans are; B's 'you tell me' only adds emphasis.",
+    "Both convey 'you tell me what your Sunday plan is'; they differ only in wording.",
+    "Both convey 'Sunday, you tell me your plan, do you have any plans'; B's 'you tell me' is only slightly more emphatic."
+   ]
+  },
+  "kannada_087_0010": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "A keeps the place name Muttyalmadu, which B drops (though A drops 'now').",
+    "B keeps the place name Muttalmadu and the 'that one' reference, while A drops the name and mistranslates it as 'it's the same'.",
+    "A keeps the place name Muttyalmadu, which B omits; A drops 'now' but that matters less."
+   ]
+  },
+  "kannada_087_0014": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both say the same thing: the climate is good, it would be nicer as a hill station, and it is plain land.",
+    "Both are essentially identical in meaning.",
+    "Same meaning; the only difference is 'our plain land' vs 'plain land'."
+   ]
+  },
+  "kannada_087_0018": {
+   "votes": [
+    "ctx",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Both get the final 'go in rain time' clause wrong, but B's 'you are the rain time' makes no sense, while A at least keeps 'no water' coherent.",
+    "Both say there is no water and both mistranslate the rainy-season clause; neither keeps 'now' (A garbles it, B adds 'at all'), so neither is clearly more faithful.",
+    "Both say there is no water, both lose 'now', and both garble the rainy-season part, A as 'you're in the rainy season' and B as 'you are the rain time'."
+   ]
+  },
+  "kannada_089_0003": {
+   "votes": [
+    "tie",
+    "tie",
+    "tie"
+   ],
+   "notes": [
+    "Namaste and hello are the same greeting, translated vs. transliterated.",
+    "'Namaste' and 'Hello' are equivalent greetings, so the meaning is the same.",
+    "'Hello' vs 'Namaste' is a greeting rendering choice; the meaning is the same."
+   ]
+  },
+  "kannada_089_0013": {
+   "votes": [
+    "ctx",
+    "ctx",
+    "ctx"
+   ],
+   "notes": [
+    "B is garbled nonsense ('low cob'); A at least gets an address to the listener with 'kobbu' across, though too literally.",
+    "A is garbled ('low cob, fat man to you'); B gives a coherent, if literal, rendering of 'you've got kobbu' aimed at the listener.",
+    "A gives a coherent 'you're so fat, man' (the idiom actually means arrogance); B is a garbled 'low cob, fat man to you'."
+   ]
+  },
+  "kannada_089_0016": {
+   "votes": [
+    "utt",
+    "utt",
+    "utt"
+   ],
+   "notes": [
+    "The source says 'nothing like that'; B changes it to 'I'm not talking about anything like that'.",
+    "The source says 'nothing like that, I talk normally'; A changes it to 'I'm not talking about anything like that'.",
+    "The source means 'nothing like that, I'll talk normally'; B changes it to 'I'm not talking about anything like that'."
+   ]
+  }
+ }
+}

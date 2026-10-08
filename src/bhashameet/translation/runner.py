@@ -29,9 +29,16 @@ def translate_clips(
             by_lang.setdefault(lang_of[key[0]], []).append(key)
     out: dict[tuple[str, str], str] = {}
     t0 = time.perf_counter()
-    for lang, keys in sorted(by_lang.items()):
-        translated = translator.translate([texts[k] for k in keys], lang)
-        out |= dict(zip(keys, translated, strict=True))
+    if hasattr(translator, "translate_meeting"):  # context model: one call per meeting, in order
+        for sid, us in utts.items():
+            keys = [(sid, u.utt_id) for u in us if texts[(sid, u.utt_id)]]
+            turns = [(u.speaker, texts[(sid, u.utt_id)]) for u in us if texts[(sid, u.utt_id)]]
+            translated = translator.translate_meeting(turns, lang_of[sid])
+            out |= dict(zip(keys, translated, strict=True))
+    else:
+        for lang, keys in sorted(by_lang.items()):
+            translated = translator.translate([texts[k] for k in keys], lang)
+            out |= dict(zip(keys, translated, strict=True))
     proc_s = time.perf_counter() - t0
     for r in todo:
         sid = r["sample_id"]
@@ -56,4 +63,4 @@ def translate_clips(
         "utterances": n,
         "proc_s": round(proc_s, 1),
         "s_per_utt": round(proc_s / n, 4) if n else None,
-    }
+    } | getattr(translator, "stats", {})

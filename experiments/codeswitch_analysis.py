@@ -53,8 +53,12 @@ def standardized_diff(df: pd.DataFrame, value: str, weight: str | None = None) -
             def agg(x):
                 return x[value].sum() / x[weight].sum() if weight else x[value].mean()
 
-            per_bin[b] = {"pure": agg(pure), "mixed": agg(mixed), "n_pure": len(pure),
-                          "n_mixed": len(mixed)}
+            per_bin[b] = {
+                "pure": agg(pure),
+                "mixed": agg(mixed),
+                "n_pure": len(pure),
+                "n_mixed": len(mixed),
+            }
             diffs.append(agg(mixed) - agg(pure))
             ns.append(len(g))
         return (np.average(diffs, weights=ns) if diffs else np.nan), per_bin
