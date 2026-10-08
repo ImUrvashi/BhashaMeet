@@ -21,6 +21,14 @@ COMET is kept out of the main environment because its dependency pins conflict. 
 uvx --from unbabel-comet==2.2.7 comet-score -s src.txt -t mt.txt -r ref.txt
 ```
 
+## Demo UI
+Read-only meeting viewer over stored pipeline outputs (no GPU needed):
+```bash
+BHASHAMEET_DATA=/path/to/data uv run streamlit run frontend/app.py
+```
+Pick a meeting, a transcript source (system pipeline or gold) and a translator; see who spoke
+when, and the transcript with speaker, language, original text and English.
+
 ## Sections (to be filled in as the project progresses)
 1. Problem
 2. Why Indian multilingual meetings?

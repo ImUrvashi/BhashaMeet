@@ -40,13 +40,12 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = ["pytest", "ruff"]
 diar = ["pyannote.audio>=4"]
+app = ["streamlit>=1.40"]
 
-# COMET (unbabel-comet) pins transformers<5 and torchmetrics<0.11, so it is not a
-# project dependency. Run it in an isolated tool env:
-#   uvx --from unbabel-comet==2.2.7 comet-score -s src.txt -t mt.txt -r ref.txt
+# IndicTrans2 and COMET need transformers<5, so they run in isolated envs: see envs/README.md
 
 [tool.uv]
-default-groups = ["dev", "diar"]
+default-groups = ["dev", "diar", "app"]
 environments = ["sys_platform == 'linux'"]
 
 [tool.uv.sources]
