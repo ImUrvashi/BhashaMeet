@@ -26,10 +26,11 @@ and meeting insights. Light and dark themes.
 
 **1. Start it on the server** (the machine that holds the data):
 ```bash
-cd BhashaMeet
-export BHASHAMEET_DATA=/path/to/data
-uv run bhashameet serve --port 8765
+echo 'BHASHAMEET_DATA=/path/to/data' > .env    # once; .env is gitignored
+./scripts/ui.sh                                 # starts in the background and prints the links
 ```
+Also: `./scripts/ui.sh status | stop | restart`; another port: `PORT=8766 ./scripts/ui.sh`.
+(Equivalent foreground command: `uv run bhashameet serve --port 8765`.)
 
 **2. Open it from your laptop.** The app runs on the server, so forward the port first:
 - **VS Code Remote-SSH:** open the **Ports** tab → *Forward a Port* → `8765`.
@@ -40,7 +41,7 @@ uv run bhashameet serve --port 8765
 
 Then open **http://localhost:8765**. On the same network you can skip forwarding and open
 `http://<server-ip>:8765`. If a port is busy ("port not available"), pick another number in both
-places. Stop the app with `Ctrl+C`.
+places.
 
 ## Sections (to be filled in as the project progresses)
 1. Problem
