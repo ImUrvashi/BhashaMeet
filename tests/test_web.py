@@ -37,7 +37,8 @@ def test_meeting_payload(client, pipeline):
     j = client.get(f"/api/meeting/hindi_036?pipeline={pipeline}&translator=indic-translate").json()
     assert j["id"] == "hindi_036" and j["audio"] == "/audio/hindi_036.mp3"
     assert len(j["utts"]) > 10 and j["translated"]
-    assert 0 <= j["mix"]["mixed"] <= 1 and "DER" in j["metrics"]
+    assert 0 <= j["mix"]["english_words"] <= j["mix"]["turns_with_english"] <= 1
+    assert "DER" in j["metrics"]
 
 
 def test_bad_requests(client):

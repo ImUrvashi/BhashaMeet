@@ -7,6 +7,7 @@ gold transcripts (oracle) or a system pipeline run. Loads no models: only stored
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -171,4 +172,30 @@ def player_payload(view: MeetingView, audio_url: str) -> dict:
             }
             for i, r in enumerate(u.itertuples())
         ],
+    }
+
+
+LATIN = re.compile(r"[a-z]")
+
+
+def language_mix(sample_id: str, data_root: Path) -> dict:
+    """English share from the human transcript (the ASR writes English in Indic script).
+
+    english_words: share of words that are English (glossed words, after normalization)
+    turns_with_english: share of turns containing at least one English word
+    """
+    from bhashameet.data.diarbench import to_normalized
+    from bhashameet.evaluation.normalize import normalize
+
+    gold = RunStore(data_root / "references", REFERENCE_ID)
+    words = english = turns = mixed = 0
+    for u in gold.read(sample_id, TranscriptDoc).utterances:
+        toks = normalize(to_normalized(u.text), u.lang).split()
+        n_en = sum(bool(LATIN.search(t)) for t in toks)
+        words, english = words + len(toks), english + n_en
+        turns, mixed = turns + bool(toks), mixed + (n_en > 0)
+    return {
+        "english_words": round(english / max(words, 1), 3),
+        "turns_with_english": round(mixed / max(turns, 1), 3),
+        "source": "human transcript",
     }

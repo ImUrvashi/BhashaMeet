@@ -27,6 +27,7 @@ from bhashameet.meeting_view import (
     TRANSLATORS,
     clip_metrics,
     ensure_mp3,
+    language_mix,
     load_manifest,
     load_meeting,
     player_payload,
@@ -62,7 +63,7 @@ async def meetings(_: Request) -> JSONResponse:
             "condition": r.condition,
             "duration": round(r.duration_s, 1),
             "speakers": int(r.num_speakers),
-            "codemixed": round(float(r.codemixed_utt_frac), 3),
+            "english": _mix(r.sample_id)["english_words"],
         }
         for r in m.itertuples()
     ]
@@ -76,12 +77,8 @@ async def meetings(_: Request) -> JSONResponse:
 
 
 @lru_cache(maxsize=128)
-def _gold_mix(sid: str) -> float:
-    """Share of words in code-mixed turns, from the human transcript (the only one labelled:
-    the ASR writes English words in Indic script, so system output can't be split)."""
-    u = load_meeting(sid, PIPELINE_KEYS["gold"], "indic-translate", _manifest()).utterances
-    words = u.original.str.split().str.len()
-    return round(float(words[u.lang.str.contains("-")].sum() / max(words.sum(), 1)), 3)
+def _mix(sid: str) -> dict:
+    return language_mix(sid, Path(os.environ.get("BHASHAMEET_DATA", "workdir")))
 
 
 @lru_cache(maxsize=64)
@@ -95,7 +92,7 @@ def _meeting_payload(sid: str, pipeline: str, translator: str) -> dict:
         "condition": view.meta["condition"],
         "speakers_actual": int(view.meta["num_speakers"]),
         "metrics": clip_metrics(sid, REPO / "results"),
-        "mix": {"mixed": _gold_mix(sid), "source": "human transcript"},
+        "mix": _mix(sid),
         "translated": bool((u.english != "").any()),
     }
     return payload

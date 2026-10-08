@@ -73,3 +73,26 @@ def test_ensure_mp3_is_cached(tmp_path):
     mtime = first.stat().st_mtime
     assert first.suffix == ".mp3" and first.stat().st_size > 10_000
     assert ensure_mp3(wav, tmp_path).stat().st_mtime == mtime  # not re-encoded
+
+
+def test_language_mix_counts_english_words_not_whole_turns(tmp_path):
+    from bhashameet.data.diarbench import REFERENCE_ID
+    from bhashameet.meeting_view import language_mix
+    from bhashameet.schemas import TranscriptDoc, Utterance
+    from bhashameet.store import RunStore
+
+    def u(i, text, lang):
+        return Utterance(utt_id=f"m_{i}", speaker="A", start=i, end=i + 1, lang=lang, text=text)
+
+    doc = TranscriptDoc(
+        meeting_id="m",
+        config_hash=REFERENCE_ID,
+        utterances=[
+            u(0, "हम कल मीटिंग(meeting) में बात करेंगे", "hi-en"),  # 1 English word of 6
+            u(1, "ठीक है", "hi"),
+        ],
+    )
+    RunStore(tmp_path / "references", REFERENCE_ID).write(doc)
+    mix = language_mix("m", tmp_path)
+    assert mix["english_words"] == pytest.approx(1 / 8, abs=1e-3)  # not 6/8 (whole turn)
+    assert mix["turns_with_english"] == pytest.approx(0.5)
