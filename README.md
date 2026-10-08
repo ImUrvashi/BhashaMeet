@@ -16,10 +16,8 @@ export BHASHAMEET_DATA=/path/to/large/disk   # stage outputs go to $BHASHAMEET_D
 uv run bhashameet info                       # environment, GPUs, config hash
 uv run pytest
 ```
-COMET is kept out of the main environment because its dependency pins conflict. Run it in an isolated tool environment:
-```bash
-uvx --from unbabel-comet==2.2.7 comet-score -s src.txt -t mt.txt -r ref.txt
-```
+IndicTrans2 and COMET/CometKiwi need `transformers<5`, so they run in isolated environments that the
+main code calls automatically. See [envs/README.md](envs/README.md) to build them.
 
 ## Demo UI
 Read-only meeting viewer over stored pipeline outputs (no GPU needed):
