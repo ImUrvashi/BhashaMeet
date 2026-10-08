@@ -383,7 +383,9 @@ function renderHeader(d) {
   $("m-title").textContent = `${LANG[d.lang]} meeting`;
   const pills = $("m-pills"); pills.replaceChildren();
   const add = (txt, dot) => { const p = el("span", "pill"); if (dot) p.append(el("span", "dot")); p.append(document.createTextNode(txt)); pills.append(p); };
-  add(COND[d.condition], true); add(fmt(d.duration)); add(`${d.speakers.length} speakers detected`); add(d.id);
+  add(COND[d.condition], true); add(fmt(d.duration));
+  add(state.pipeline === "gold" ? `${d.speakers.length} speakers (human labels)` : `${d.speakers.length} speakers detected`);
+  add(d.id);
   document.title = `${LANG[d.lang]} meeting · ${d.id} — BhashaMeet`;
 }
 
@@ -466,7 +468,7 @@ function renderTranscript() {
   for (const u of shown) {
     const c = el("article", "turn"); c.style.setProperty("--spk", color(u.s));
     const body = el("div");
-    const meta = el("div", "t-meta"); meta.append(el("span", "who", u.s), el("span", "num", `${fmt(u.a)}–${fmt(u.b)}`),
+    const meta = el("div", "t-meta"); meta.append(el("span", "who", u.s), el("span", "num", `${fmt(u.a)}–${fmt(u.e)}`),
       el("span", "tag" + (u.lang.includes("-") ? " mix" : ""), LANG[u.lang] || u.lang));
     const orig = el("div", "orig"); orig.lang = u.lang.split("-")[0]; fillText(orig, u.orig);
     body.append(meta, orig);

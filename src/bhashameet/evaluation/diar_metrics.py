@@ -2,7 +2,8 @@
 
 pyannote's `collar` is the *total* forgiveness width around each reference boundary, so the
 common "+-0.25 s" convention is collar=0.5. Primary setting: collar 0, overlap scored.
-The scored region is the whole clip [0, duration].
+The scored region is the whole clip [0, duration]. Each speaker's segments are merged into
+speaker activity first (as in NIST md-eval), so a speaker talking is counted once.
 """
 
 from __future__ import annotations
@@ -20,11 +21,16 @@ COLLARS = {"collar0": 0.0, "collar0.25": 0.5}  # name -> pyannote collar (total 
 
 
 def to_annotation(turns: list[SpeakerTurn], uri: str) -> Annotation:
+    """Speaker activity: overlapping/touching segments of the SAME speaker are merged.
+
+    Without merging, pyannote.metrics counts a speaker's self-overlapping segments twice in the
+    reference total (DiarBench has such segments in 9/36 dev clips; up to 17.6 s on one).
+    """
     ann = Annotation(uri=uri)
     for i, t in enumerate(turns):
         if t.end > t.start:
             ann[Segment(t.start, t.end), i] = t.speaker
-    return ann
+    return ann.support()
 
 
 def score_clip(ref: list[SpeakerTurn], hyp: list[SpeakerTurn], duration: float, uri: str) -> dict:

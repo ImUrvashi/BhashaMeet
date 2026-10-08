@@ -165,7 +165,8 @@ def player_payload(view: MeetingView, audio_url: str) -> dict:
                 "i": i,
                 "s": r.speaker,
                 "a": round(r.start, 2),
-                "b": round(max(r.end, r.start + 0.3), 2),  # keep very short turns visible
+                "b": round(max(r.end, r.start + 0.3), 2),  # highlight window (>= 0.3 s, visible)
+                "e": round(r.end, 2),  # true end, for display
                 "lang": r.lang,
                 "orig": r.original,
                 "en": r.english,

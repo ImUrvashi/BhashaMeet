@@ -54,3 +54,10 @@ def test_aggregate_is_corpus_level():
     agg = aggregate_der(pd.DataFrame(rows))
     assert agg.der_collar0.item() == pytest.approx(0.01)
     assert agg.spk_count_exact.item() == 1.0
+
+
+def test_same_speaker_self_overlap_counted_once():
+    ref = turns(("A", 0, 4), ("A", 2, 6), ("B", 6, 8))  # A's two segments overlap 2-4
+    c = score_clip(ref, turns(("x", 0, 6), ("y", 6, 8)), 8.0, "u")
+    assert c["collar0_total"] == pytest.approx(8)  # not 10
+    assert c["collar0_miss"] + c["collar0_fa"] + c["collar0_conf"] == pytest.approx(0)
