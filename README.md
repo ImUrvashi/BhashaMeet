@@ -27,17 +27,17 @@ transcript (speaker, language, original, English) that follows playback. No GPU 
 ```bash
 cd BhashaMeet
 export BHASHAMEET_DATA=/path/to/data
-uv run streamlit run frontend/app.py --server.port 8501
+uv run streamlit run frontend/app.py --server.port 8765
 ```
 
 **2. Open it from your laptop.** The app runs on the server, so forward the port first:
-- **VS Code Remote-SSH:** open the **Ports** tab → *Forward a Port* → `8501`.
+- **VS Code Remote-SSH:** open the **Ports** tab → *Forward a Port* → `8765`.
 - **Plain SSH:** in a terminal *on your laptop* (keep it open):
   ```bash
-  ssh -N -L 8501:localhost:8501 <user>@<server>
+  ssh -N -L 8765:localhost:8765 <user>@<server>
   ```
 
-Then open **http://localhost:8501**. Stop the app with `Ctrl+C` in the server terminal.
+Then open **http://localhost:8765**. On the same network you can skip forwarding and open `http://<server-ip>:8765`. If a port is busy ("port not available"), pick another number in both places. Stop the app with `Ctrl+C`.
 
 ## Sections (to be filled in as the project progresses)
 1. Problem
