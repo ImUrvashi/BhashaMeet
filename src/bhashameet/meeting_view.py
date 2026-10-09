@@ -208,7 +208,18 @@ def language_mix(sample_id: str, data_root: Path) -> dict:
     }
 
 
-INTEL_TRANSLATOR, INTEL_LLM = "indic-translate-ctx8", "qwen3.8-27b"
+INTEL_TRANSLATOR = "indic-translate-ctx8"
+# LLM variants to show, best first (the first one with stored output for a meeting is used).
+INTEL_LLMS = ("qwen3.8-27b",)
+
+
+def _llm_store(view: MeetingView, llm: str) -> RunStore:
+    diar, asr = PIPELINES[view.pipeline]
+    overrides = [f"models.translation={INTEL_TRANSLATOR}", f"models.llm={llm}"]
+    if asr:
+        overrides += [f"models.diarization={diar}", f"models.asr={asr}"]
+    cfg = load_config(overrides=overrides)
+    return RunStore(cfg.paths.runs_dir, cfg.hash())
 
 
 def load_intel(view: MeetingView) -> dict | None:
@@ -218,13 +229,11 @@ def load_intel(view: MeetingView) -> dict | None:
     """
     from bhashameet.schemas import MeetingIntelDoc
 
-    diar, asr = PIPELINES[view.pipeline]
-    overrides = [f"models.translation={INTEL_TRANSLATOR}", f"models.llm={INTEL_LLM}"]
-    if asr:
-        overrides += [f"models.diarization={diar}", f"models.asr={asr}"]
-    cfg = load_config(overrides=overrides)
-    store = RunStore(cfg.paths.runs_dir, cfg.hash())
-    if not store.exists(view.sample_id, MeetingIntelDoc.stage):
+    for llm in INTEL_LLMS:
+        store = _llm_store(view, llm)
+        if store.exists(view.sample_id, MeetingIntelDoc.stage):
+            break
+    else:
         return None
     doc = store.read(view.sample_id, MeetingIntelDoc)
     name = view.speaker_names.get
@@ -233,7 +242,8 @@ def load_intel(view: MeetingView) -> dict | None:
         return name(s, s) if s else None
 
     return {
-        "model": INTEL_LLM,
+        "model": llm,
+        "summary": doc.summary,
         "decisions": [
             {
                 "text": d.text,
@@ -266,3 +276,97 @@ def load_intel(view: MeetingView) -> dict | None:
             for d in doc.disagreements
         ],
     }
+
+
+def load_warnings(view: MeetingView) -> list[dict] | None:
+    """Misinterpretation Guard warnings for this meeting (None if the guard has not run)."""
+    from bhashameet.schemas import GuardDoc
+
+    for llm in INTEL_LLMS:
+        store = _llm_store(view, llm)
+        if store.exists(view.sample_id, GuardDoc.stage):
+            doc = store.read(view.sample_id, GuardDoc)
+            return [{"id": w.utt_id, "kind": w.kind, "message": w.message} for w in doc.warnings]
+    return None
+
+
+def _ts(t: float) -> str:
+    return f"{int(t // 60):02d}:{int(t % 60):02d}"
+
+
+def build_minutes(view: MeetingView, intel: dict | None, warnings: list[dict] | None) -> str:
+    """Meeting minutes as Markdown: summary, decisions, action items, questions, disagreements,
+    and translation warnings, each with the timestamps of the turns it comes from."""
+    start = dict(zip(view.utterances.utt_id, view.utterances.start, strict=True))
+
+    def at(ids: list[str]) -> str:
+        times = [_ts(start[i]) for i in ids if i in start]
+        return f" _(at {', '.join(times[:4])})_" if times else ""
+
+    meta = view.meta
+    lang = LANG_NAMES.get(meta["lang"], meta["lang"])
+    source = "human transcript" if not PIPELINES[view.pipeline][1] else "automatic transcript"
+    out = [
+        f"# Meeting minutes — {view.sample_id}",
+        "",
+        f"- **Language:** {lang} · **Duration:** {_ts(meta['duration_s'])} · "
+        f"**Speakers:** {view.turns.speaker.nunique()} · **Turns:** {len(view.utterances)}",
+        f"- **Source:** {source}; extracted automatically"
+        + (f" by {intel['model']}" if intel else "")
+        + ". Not human-verified: check the cited timestamps.",
+        "",
+    ]
+    if not intel:
+        return "\n".join(
+            out + ["_Meeting intelligence has not been extracted for this meeting._", ""]
+        )
+
+    def section(title: str, lines: list[str], empty: str) -> None:
+        out.extend([f"## {title}", ""] + (lines or [f"_{empty}_"]) + [""])
+
+    section("Summary", [f"- {s}" for s in intel.get("summary", [])], "No summary available.")
+    section(
+        "Decisions",
+        [
+            f"- {d['text']}"
+            + (f" (for: {', '.join(d['for'])})" if d["for"] else "")
+            + (f" (against: {', '.join(d['against'])})" if d["against"] else "")
+            + at(d["ids"])
+            for d in intel["decisions"]
+        ],
+        "No decisions.",
+    )
+    section(
+        "Action items",
+        [
+            f"- [ ] **{a['owner'] or 'Owner unclear'}:** {a['text']}"
+            + (f" — due {a['deadline']}" if a["deadline"] else "")
+            + f" · _{a['strength']}_"
+            + at(a["ids"])
+            for a in intel["actions"]
+        ],
+        "No action items.",
+    )
+    section(
+        "Open questions",
+        [f"- **{q['speaker']}:** {q['text']}{at(q['ids'])}" for q in intel["questions"]],
+        "No questions.",
+    )
+    section(
+        "Disagreements",
+        [
+            f"- {d['topic']} — "
+            + ", ".join(f"{s}: {v}" for s, v in d["stances"].items())
+            + ("; consensus reached" if d["consensus"] else "; no consensus")
+            + at(d["ids"])
+            for d in intel["disagreements"]
+        ],
+        "No disagreements.",
+    )
+    if warnings:
+        section(
+            "Translation warnings",
+            [f"- **{w['kind']}**: {w['message']}{at([w['id']])}" for w in warnings],
+            "",
+        )
+    return "\n".join(out)

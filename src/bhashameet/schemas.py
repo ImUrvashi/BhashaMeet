@@ -123,6 +123,14 @@ class Disagreement(Record):
     utt_ids: list[str] = Field(min_length=1)
 
 
+class GuardWarning(Record):
+    """A turn whose English translation may change the meaning (Misinterpretation Guard)."""
+
+    utt_id: str
+    kind: Literal["negation", "hedge", "number", "date", "person"]
+    message: str
+
+
 # --- Stage documents (one JSON file per meeting per stage) -----------------------------
 
 
@@ -183,7 +191,19 @@ class MeetingIntelDoc(StageDoc):
     summary: list[str] = Field(default_factory=list)  # short English bullets (prompt v2+)
 
 
+class GuardDoc(StageDoc):
+    stage: ClassVar[str] = "guard"
+    warnings: list[GuardWarning] = Field(default_factory=list)
+
+
 STAGE_DOCS: dict[str, type[StageDoc]] = {
     cls.stage: cls
-    for cls in (DiarizationDoc, TranscriptDoc, TranslationDoc, MeaningUnitDoc, MeetingIntelDoc)
+    for cls in (
+        DiarizationDoc,
+        TranscriptDoc,
+        TranslationDoc,
+        MeaningUnitDoc,
+        MeetingIntelDoc,
+        GuardDoc,
+    )
 }

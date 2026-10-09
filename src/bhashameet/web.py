@@ -6,6 +6,7 @@ Routes
   GET /                              frontend/index.html
   GET /api/meetings                  meetings in the dev split + available pipelines/translators
   GET /api/meeting/{id}?pipeline=&translator=   one meeting, ready for the player
+  GET /api/meeting/{id}/minutes.md?pipeline=&translator=   meeting minutes (Markdown)
   GET /audio/{id}.mp3                cached MP3 (HTTP range requests, so the player can seek)
 """
 
@@ -19,19 +20,21 @@ import pandas as pd
 from starlette.applications import Starlette
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
-from starlette.responses import FileResponse, JSONResponse
+from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Route
 
 from bhashameet.data.split import load_split
 from bhashameet.meeting_view import (
     TRANSLATORS,
     MeetingView,
+    build_minutes,
     clip_metrics,
     ensure_mp3,
     language_mix,
     load_intel,
     load_manifest,
     load_meeting,
+    load_warnings,
     player_payload,
 )
 
@@ -109,7 +112,22 @@ async def meeting(request: Request) -> JSONResponse:
     if pipeline not in PIPELINE_KEYS or translator not in TRANSLATOR_KEYS:
         raise HTTPException(400, "unknown pipeline or translator")
     payload, view = _meeting_payload(sid, pipeline, translator)
-    return JSONResponse(payload | {"intel": load_intel(view)})  # not cached: may appear later
+    # intel/warnings are read per request (not cached): new runs show up without a restart
+    return JSONResponse(payload | {"intel": load_intel(view), "warnings": load_warnings(view)})
+
+
+async def minutes(request: Request) -> Response:
+    sid = request.path_params["sid"]
+    pipeline = request.query_params.get("pipeline", "system")
+    translator = request.query_params.get("translator", "indic-translate-ctx8")
+    if sid not in set(_manifest().sample_id):
+        raise HTTPException(404, "unknown meeting")
+    if pipeline not in PIPELINE_KEYS or translator not in TRANSLATOR_KEYS:
+        raise HTTPException(400, "unknown pipeline or translator")
+    _, view = _meeting_payload(sid, pipeline, translator)
+    text = build_minutes(view, load_intel(view), load_warnings(view))
+    headers = {"Content-Disposition": f'attachment; filename="{sid}-minutes.md"'}
+    return Response(text, media_type="text/markdown; charset=utf-8", headers=headers)
 
 
 async def audio(request: Request) -> FileResponse:
@@ -127,6 +145,7 @@ def create_app() -> Starlette:
             Route("/", index),
             Route("/api/meetings", meetings),
             Route("/api/meeting/{sid}", meeting),
+            Route("/api/meeting/{sid}/minutes.md", minutes),
             Route("/audio/{sid}.mp3", audio),
         ]
     )

@@ -394,10 +394,9 @@ def _cmd_score_mt(args: argparse.Namespace) -> None:
     print(f"-> {out}")
 
 
-def _cmd_intel(args: argparse.Namespace) -> None:
+def _llm_inputs(args: argparse.Namespace):
+    """Config, output store and (utterances_for, english_for) readers for LLM stages."""
     from bhashameet.data.diarbench import REFERENCE_ID, to_native
-    from bhashameet.meeting_intelligence.llm import LocalLLM
-    from bhashameet.meeting_intelligence.runner import extract_meetings
     from bhashameet.schemas import TranscriptDoc, TranslationDoc
     from bhashameet.store import RunStore
 
@@ -423,14 +422,32 @@ def _cmd_intel(args: argparse.Namespace) -> None:
     def english_for(sid):
         return {t.utt_id: t.text for t in english.read(sid, TranslationDoc).translations}
 
+    return cfg, store, utterances_for, english_for
+
+
+def _run_llm_stage(args: argparse.Namespace, stage: str) -> None:
+    from bhashameet.meeting_intelligence.guard_llm import guard_meetings
+    from bhashameet.meeting_intelligence.llm import LocalLLM
+    from bhashameet.meeting_intelligence.runner import extract_meetings
+
+    cfg, store, utterances_for, english_for = _llm_inputs(args)
+    run = {"intel": extract_meetings, "guard": guard_meetings}[stage]
     llm = LocalLLM(cfg.models.llm)
     rows = shard_rows(_split_rows(args), args.shard)
-    info = extract_meetings(llm, rows, utterances_for, english_for, store, force=args.force)
+    info = run(llm, rows, utterances_for, english_for, store, force=args.force)
     info |= {"split": args.split, "shard": args.shard}
     tag = args.shard.replace("/", "of")
     store.root.mkdir(parents=True, exist_ok=True)
-    (store.root / f"intel_timing_{args.split}_{tag}.json").write_text(json.dumps(info, indent=1))
+    (store.root / f"{stage}_timing_{args.split}_{tag}.json").write_text(json.dumps(info, indent=1))
     print(json.dumps(info))
+
+
+def _cmd_intel(args: argparse.Namespace) -> None:
+    _run_llm_stage(args, "intel")
+
+
+def _cmd_guard(args: argparse.Namespace) -> None:
+    _run_llm_stage(args, "guard")
 
 
 def _cmd_serve(args: argparse.Namespace) -> None:
@@ -481,6 +498,7 @@ def main(argv: list[str] | None = None) -> None:
         ("translate", _cmd_translate, "translate transcripts (system ASR or gold) to English"),
         ("score-mt", _cmd_score_mt, "score translations (CometKiwi QE + diagnostics)"),
         ("intel", _cmd_intel, "extract decisions/actions/questions/disagreements (local LLM)"),
+        ("guard", _cmd_guard, "flag translations that change negation/hedge/number/date/person"),
     ):
         p = sub.add_parser(name, help=help_)
         p.add_argument("--split", choices=["dev", "test"], default="dev")
@@ -489,7 +507,7 @@ def main(argv: list[str] | None = None) -> None:
         p.add_argument("--ids", nargs="+", help="only these sample ids")
         p.add_argument("--manifest", type=Path, default=MANIFESTS / "diarbench.jsonl")
         p.add_argument("--split-file", type=Path, default=MANIFESTS / "diarbench_split.json")
-        if name in ("asr", "diarize", "translate", "intel"):
+        if name in ("asr", "diarize", "translate", "intel", "guard"):
             p.add_argument("--device", default="cuda:0")
             p.add_argument("--shard", default="0/1", help="i/n: run every n-th clip (one per GPU)")
             p.add_argument("--force", action="store_true", help="recompute cached outputs")

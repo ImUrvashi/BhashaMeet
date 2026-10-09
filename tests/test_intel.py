@@ -139,3 +139,28 @@ def test_v2_prompt_renders_and_parses_summary():
     assert parse_response(raw, mt).summary == ["Talk about a report", "Deadline Friday", "7"]
     assert LLM_VARIANTS["qwen3.8-27b"] == ("qwen3.8-27b", "extract.v1", False)  # v1 hash unchanged
     assert LLM_VARIANTS["qwen3.8-27b-v2-think"][1:] == ("extract.v2", True)
+
+
+def test_guard_parse_maps_lines_and_drops_bad_entries():
+    from bhashameet.meeting_intelligence.guard_llm import parse_guard
+
+    mt = build_prompt(UTTS, EN, "hi", version="guard.v1")
+    assert "Kannada" not in mt.prompt and "negation" in mt.prompt and "[2] S2" in mt.prompt
+    raw = {
+        "warnings": [
+            {
+                "line": 1,
+                "kind": "Hedge",
+                "original_says": "maybe by Friday",
+                "english_says": "by Friday",
+            },
+            {"line": 1, "kind": "hedge", "original_says": "dup", "english_says": "dup"},
+            {"line": 99, "kind": "number"},
+            {"line": 2, "kind": "style"},
+            "junk",
+        ]
+    }
+    warnings, dropped = parse_guard(raw, mt)
+    assert [(w.utt_id, w.kind) for w in warnings] == [("m_0", "hedge")]
+    assert warnings[0].message == "Original: maybe by Friday — English: by Friday"
+    assert dropped == {"unknown line": 1, "unknown kind": 1, "not an object": 1}

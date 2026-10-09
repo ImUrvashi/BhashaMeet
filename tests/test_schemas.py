@@ -57,5 +57,5 @@ def test_json_roundtrip():
 
 
 def test_stage_registry():
-    expected = {"diarization", "asr", "translation", "meaning_units", "meeting_intel"}
+    expected = {"diarization", "asr", "translation", "meaning_units", "meeting_intel", "guard"}
     assert set(STAGE_DOCS) == expected

@@ -51,3 +51,16 @@ def test_audio_supports_range_requests(client):
     r = client.get("/audio/hindi_036.mp3", headers={"Range": "bytes=0-1023"})
     assert r.status_code == 206 and len(r.content) == 1024
     assert r.headers["content-type"] == "audio/mpeg"
+
+
+def test_meeting_has_intel_and_warnings_keys(client):
+    j = client.get("/api/meeting/hindi_036?pipeline=gold").json()
+    assert "intel" in j and "warnings" in j
+
+
+def test_minutes_download(client):
+    r = client.get("/api/meeting/hindi_036/minutes.md?pipeline=gold")
+    assert r.status_code == 200 and r.text.startswith("# Meeting minutes — hindi_036")
+    assert "text/markdown" in r.headers["content-type"]
+    assert "attachment" in r.headers["content-disposition"]
+    assert client.get("/api/meeting/nope/minutes.md").status_code == 404

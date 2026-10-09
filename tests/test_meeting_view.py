@@ -7,6 +7,7 @@ import pytest
 from bhashameet.meeting_view import (
     MeetingView,
     _speaker_names,
+    build_minutes,
     clip_metrics,
     ensure_mp3,
     load_manifest,
@@ -96,3 +97,32 @@ def test_language_mix_counts_english_words_not_whole_turns(tmp_path):
     mix = language_mix("m", tmp_path)
     assert mix["english_words"] == pytest.approx(1 / 8, abs=1e-3)  # not 6/8 (whole turn)
     assert mix["turns_with_english"] == pytest.approx(0.5)
+
+
+def test_build_minutes_sections_and_timestamps():
+    view = _view()
+    view.meta.update(lang="hi")
+    view.pipeline = "Gold transcript (oracle)"
+    intel = {
+        "model": "qwen3.8-27b",
+        "summary": ["Budget discussed."],
+        "decisions": [{"text": "Ship v2", "ids": ["u1"], "for": ["S1"], "against": []}],
+        "actions": [
+            {
+                "owner": None,
+                "text": "Call vendor",
+                "deadline": "Friday",
+                "strength": "hedged",
+                "ids": ["u0"],
+            }
+        ],
+        "questions": [],
+        "disagreements": [],
+    }
+    warnings = [{"id": "u1", "kind": "negation", "message": "Original: not — English: yes"}]
+    md = build_minutes(view, intel, warnings)
+    assert md.startswith("# Meeting minutes — m")
+    assert "- Ship v2 (for: S1) _(at 00:02)_" in md
+    assert "- [ ] **Owner unclear:** Call vendor — due Friday · _hedged_ _(at 00:00)_" in md
+    assert "_No questions._" in md and "## Translation warnings" in md
+    assert "has not been extracted" in build_minutes(view, None, None)
