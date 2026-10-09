@@ -725,7 +725,7 @@ function renderTranscript() {
     const meta = el("div", "t-meta"); meta.append(el("span", "who", u.s), el("span", "num", `${fmt(u.a)}–${fmt(u.e)}`),
       el("span", "tag" + (u.lang.includes("-") ? " mix" : ""), LANG[u.lang] || u.lang));
     for (const w of warns.get(u.id) || []) {
-      const chip = withIcon(el("span", "chip warn", String(w.kind || "check")), "warn"); chip.title = String(w.message || ""); meta.append(chip);
+      const chip = withIcon(el("span", "chip warn", String(w.kind || "check")), "warn"); chip.title = "Possible translation issue (" + String(w.kind || "meaning") + "), flagged automatically. Check the original.\n" + String(w.message || ""); meta.append(chip);
     }
     const orig = el("div", "orig"); orig.lang = u.lang.split("-")[0]; fillText(orig, u.orig);
     body.append(meta, orig);

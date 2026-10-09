@@ -1,0 +1,17 @@
+{
+ "what": "Misinterpretation Guard precision, dev split, human transcript + Indic-Translate ctx8 English",
+ "systems": {
+  "llm": "Qwen3.8-27B @ 1d4bf0f2, prompt guard.v3, greedy; 36/36 meetings, 0 failures, 0 salvaged, 1249 s",
+  "rules": "src/bhashameet/guard.py check_turn (rule baseline)"
+ },
+ "flag_rate": {"turns": 3998, "llm_warnings": 144, "llm_rate": 0.036, "rule_warnings": 320, "rule_rate": 0.080},
+ "review": {
+  "method": "40 random warnings from each system (seed 7), pooled and shuffled, source and message text hidden; one independent LLM annotator judged from the original whether the flagged line's English really changes meaning in the named way (true), has a different real meaning error (other_error), or not (false)",
+  "caveat": "single non-native annotator, 40 per system; indicative only. Recall is not measured (no exhaustive error annotation).",
+  "llm":   {"n": 40, "true": 19, "other_error": 8, "false": 13, "precision_named_kind": 0.47, "precision_any_meaning_error": 0.68},
+  "rules": {"n": 40, "true": 6, "other_error": 8, "false": 26, "precision_named_kind": 0.15, "precision_any_meaning_error": 0.35},
+  "llm_by_kind": {"person": "12 true / 3 other / 8 false", "number": "3 / 2 / 3", "negation": "3 / 1 / 2", "hedge": "0 / 2 / 0", "date": "1 / 0 / 0"},
+  "rules_by_kind": {"negation": "6 true / 8 other / 22 false", "hedge": "0/0/2", "number": "0/0/1", "date": "0/0/1"}
+ },
+ "conclusion": "The LLM guard flags fewer turns (3.6% vs 8.0%) and about two thirds of its flags point to a real meaning error (vs one third for rules); its kind label is less reliable, so the UI shows warnings as 'possible translation issue' to check against the original. Known caught case: kannada_068 'no need to call in advance' -> 'I'll call you in advance'."
+}
