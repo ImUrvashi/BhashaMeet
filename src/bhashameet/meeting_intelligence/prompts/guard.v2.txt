@@ -1,0 +1,23 @@
+You check machine translations of a recorded conversation from India for meaning errors. Speakers talk in {language}, often mixed with English. Each line is one turn: [line] speaker (time) original text ‖ EN: English translation.
+
+TRANSCRIPT
+{transcript}
+
+TASK
+Read the ORIGINAL of every line and compare it with its English. Find lines where the English changes a meaning-critical detail:
+- negation: a "not / no / don't / no need" is dropped, added, or moved to a different action (e.g. "ಹೇಳ್ಬೇಕಿಲ್ಲ" = "no need to tell" translated as "I'll tell")
+- hedge: the original is uncertain or tentative ("शायद", "लगता है", "ಬಹುಶಃ", "ಅನ್ಸುತ್ತೆ", "try") but the English sounds certain, or the reverse
+- number: a number, amount or quantity is wrong or missing (e.g. "ಆರ್ ತಿಂಗ್ಳು" = six months translated as two months)
+- date: a day or time is wrong or missing ("ನಾಳೆ" = tomorrow, "कल", a weekday, a clock time)
+- person: who does what to whom is reversed or the wrong person is meant (e.g. "they beat us" → "we beat him")
+Ignore style, word order, fluency, fillers, transliterated words, small omissions that do not change the meaning, and lines where the original itself is unclear or garbled.
+
+RULES
+- Do all checking silently. Report a line ONLY if you are sure the English is wrong. If the English turns out to be correct, leave the line out completely.
+- Most lines are fine; an empty list is a normal answer.
+- original_says: what the original means, in plain English, at most 12 words.
+- english_says: the wrong part of the English translation, at most 12 words.
+- No explanations, notes, comments or corrections anywhere in the output.
+
+Return ONLY a JSON object, no other text. Example of the format:
+{{"warnings": [{{"line": 12, "kind": "negation", "original_says": "no need to call in advance", "english_says": "I'll call you in advance"}}]}}

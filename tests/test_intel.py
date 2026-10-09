@@ -144,7 +144,7 @@ def test_v2_prompt_renders_and_parses_summary():
 def test_guard_parse_maps_lines_and_drops_bad_entries():
     from bhashameet.meeting_intelligence.guard_llm import parse_guard
 
-    mt = build_prompt(UTTS, EN, "hi", version="guard.v1")
+    mt = build_prompt(UTTS, EN, "hi", version="guard.v2")
     assert "Kannada" not in mt.prompt and "negation" in mt.prompt and "[2] S2" in mt.prompt
     raw = {
         "warnings": [
@@ -164,3 +164,29 @@ def test_guard_parse_maps_lines_and_drops_bad_entries():
     assert [(w.utt_id, w.kind) for w in warnings] == [("m_0", "hedge")]
     assert warnings[0].message == "Original: maybe by Friday — English: by Friday"
     assert dropped == {"unknown line": 1, "unknown kind": 1, "not an object": 1}
+
+
+def test_guard_invalid_json_is_a_failure_not_an_empty_result(tmp_path):
+    from bhashameet.meeting_intelligence.guard_llm import guard_meetings
+    from bhashameet.schemas import GuardDoc
+
+    store = RunStore(tmp_path, "cfg")
+    row = [{"sample_id": "m", "lang": "hi"}]
+    # the real v1 failure: commentary inside JSON strings
+    bad = '{"warnings": [{"line": 2, "original_says": "x" (note: fine), "english_says": "y"}]}'
+    llm = FakeLLM([bad, bad])
+    info = guard_meetings(llm, row, lambda s: UTTS, lambda s: EN, store)
+    assert llm.calls == 2 and info["json_failures"] == 1 and info["clips_done"] == 0
+    assert not store.exists("m", GuardDoc.stage)
+    assert (tmp_path / "cfg" / "m" / "guard_log.json").exists()
+
+    good = json.dumps(
+        {
+            "warnings": [
+                {"line": 2, "kind": "negation", "original_says": "no", "english_says": "yes"}
+            ]
+        }
+    )
+    info = guard_meetings(FakeLLM([bad, good]), row, lambda s: UTTS, lambda s: EN, store)
+    assert info["clips_done"] == 1 and info["warnings"] == 1
+    assert store.read("m", GuardDoc).warnings[0].kind == "negation"

@@ -15,7 +15,7 @@ from bhashameet.meeting_intelligence.extract import MeetingText, build_prompt, e
 from bhashameet.schemas import GuardDoc, GuardWarning, Utterance
 from bhashameet.store import RunStore
 
-GUARD_PROMPT = "guard.v1"
+GUARD_PROMPT = "guard.v2"  # v1: the model wrote its reasoning inside JSON strings (invalid JSON)
 KINDS = {"negation", "hedge", "number", "date", "person"}
 
 
@@ -59,17 +59,28 @@ def guard_meetings(
             continue
         mt = build_prompt(utterances_for(sid), english_for(sid), row["lang"], GUARD_PROMPT)
         t0 = time.perf_counter()
-        text, stats = llm.generate(mt.prompt)
-        try:
-            raw = extract_json(text)
-        except ValueError:
-            raw, failed = {}, failed + 1
-        warnings, dropped = parse_guard(raw, mt)
+        raw, outputs = None, []
+        for _ in range(2):  # one retry on invalid JSON
+            text, stats = llm.generate(mt.prompt)
+            outputs.append(text)
+            try:
+                raw = extract_json(text)
+                break
+            except ValueError:
+                continue
         seconds += time.perf_counter() - t0
+        (store.root / sid).mkdir(parents=True, exist_ok=True)
+        log = {"prompt": GUARD_PROMPT, "raw_outputs": outputs} | stats
+        if raw is None:  # no GuardDoc: "not checked" must not look like "no warnings"
+            failed += 1
+            (store.root / sid / "guard_log.json").write_text(
+                json.dumps(log | {"error": "invalid JSON"}, ensure_ascii=False, indent=1)
+            )
+            continue
+        warnings, dropped = parse_guard(raw, mt)
         store.write(GuardDoc(meeting_id=sid, config_hash=store.config_hash, warnings=warnings))
-        log = {"prompt": GUARD_PROMPT, "raw_output": text, "dropped": dropped} | stats
         (store.root / sid / "guard_log.json").write_text(
-            json.dumps(log, ensure_ascii=False, indent=1)
+            json.dumps(log | {"dropped": dropped}, ensure_ascii=False, indent=1)
         )
         done, n_warn = done + 1, n_warn + len(warnings)
     return {
