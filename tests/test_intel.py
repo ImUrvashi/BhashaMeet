@@ -144,7 +144,7 @@ def test_v2_prompt_renders_and_parses_summary():
 def test_guard_parse_maps_lines_and_drops_bad_entries():
     from bhashameet.meeting_intelligence.guard_llm import parse_guard
 
-    mt = build_prompt(UTTS, EN, "hi", version="guard.v2")
+    mt = build_prompt(UTTS, EN, "hi", version="guard.v3")
     assert "Kannada" not in mt.prompt and "negation" in mt.prompt and "[2] S2" in mt.prompt
     raw = {
         "warnings": [
@@ -190,3 +190,20 @@ def test_guard_invalid_json_is_a_failure_not_an_empty_result(tmp_path):
     info = guard_meetings(FakeLLM([bad, good]), row, lambda s: UTTS, lambda s: EN, store)
     assert info["clips_done"] == 1 and info["warnings"] == 1
     assert store.read("m", GuardDoc).warnings[0].kind == "negation"
+
+
+def test_guard_salvages_truncated_output_and_drops_unchanged_lines(tmp_path):
+    from bhashameet.meeting_intelligence.guard_llm import guard_meetings
+    from bhashameet.schemas import GuardDoc
+
+    store = RunStore(tmp_path, "cfg")
+    w = '{"line": %d, "kind": "%s", "original_says": "%s", "english_says": "%s"}'
+    cut = '{"warnings": [' + w % (2, "negation", "no need", "I will") + ", "
+    cut += w % (1, "person", "No, no", "No, no") + ', {"line": 3, "kind": "per'  # max tokens
+    info = guard_meetings(
+        FakeLLM([cut, cut]), [{"sample_id": "m", "lang": "hi"}], lambda s: UTTS, lambda s: EN, store
+    )
+    assert info["clips_done"] == 1 and info["json_failures"] == 0
+    assert [x.kind for x in store.read("m", GuardDoc).warnings] == ["negation"]
+    log = json.loads((tmp_path / "cfg" / "m" / "guard_log.json").read_text())
+    assert log["salvaged"] and log["dropped"] == {"original equals English": 1}
