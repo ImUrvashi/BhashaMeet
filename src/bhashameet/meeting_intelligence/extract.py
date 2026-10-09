@@ -24,8 +24,13 @@ from bhashameet.schemas import (
     Utterance,
 )
 
-PROMPT_VERSION = "extract.v1"
-PROMPT = (Path(__file__).parent / "prompts" / f"{PROMPT_VERSION}.txt").read_text(encoding="utf-8")
+PROMPT_DIR = Path(__file__).parent / "prompts"
+DEFAULT_PROMPT = "extract.v1"
+
+
+def load_prompt(version: str) -> str:
+    return (PROMPT_DIR / f"{version}.txt").read_text(encoding="utf-8")
+
 
 LANGUAGE = {"hi": "Hindi", "kn": "Kannada"}
 
@@ -43,7 +48,9 @@ class MeetingText:
     label_to_speaker: dict[str, str]
 
 
-def build_prompt(utterances: list[Utterance], english: dict[str, str], lang: str) -> MeetingText:
+def build_prompt(
+    utterances: list[Utterance], english: dict[str, str], lang: str, version: str = DEFAULT_PROMPT
+) -> MeetingText:
     utts = sorted((u for u in utterances if u.text.strip()), key=lambda u: (u.start, u.end))
     labels: dict[str, str] = {}
     lines, line_to_utt = [], {}
@@ -54,7 +61,8 @@ def build_prompt(utterances: list[Utterance], english: dict[str, str], lang: str
             f"[{i}] {s} ({_fmt(u.start)}) {u.text.strip()}" + (f" ‖ EN: {en}" if en else "")
         )
         line_to_utt[i] = u.utt_id
-    prompt = PROMPT.format(language=LANGUAGE.get(lang, lang), transcript="\n".join(lines))
+    template = load_prompt(version)
+    prompt = template.format(language=LANGUAGE.get(lang, lang), transcript="\n".join(lines))
     return MeetingText(prompt, line_to_utt, {v: k for k, v in labels.items()})
 
 
@@ -64,6 +72,7 @@ class Parsed:
     action_items: list[ActionItem] = field(default_factory=list)
     questions: list[Question] = field(default_factory=list)
     disagreements: list[Disagreement] = field(default_factory=list)
+    summary: list[str] = field(default_factory=list)
     dropped: dict[str, int] = field(default_factory=dict)  # reason -> count
 
 
@@ -161,4 +170,7 @@ def parse_response(raw: dict, mt: MeetingText) -> Parsed:
         )
 
     add("disagreements", disagreement)
+    summary = raw.get("summary") or []
+    if isinstance(summary, list):
+        out.summary = [str(s).strip() for s in summary if str(s).strip()][:6]
     return out

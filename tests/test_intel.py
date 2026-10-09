@@ -126,3 +126,16 @@ def test_runner_retries_once_on_bad_json_and_stores_doc(tmp_path):
     assert doc.action_items[0].owner == "Speaker D"
     log = json.loads((tmp_path / "cfg" / "m" / "meeting_intel_log.json").read_text())
     assert log["prompt_tokens"] == 20  # both attempts counted
+
+
+def test_v2_prompt_renders_and_parses_summary():
+    from bhashameet.meeting_intelligence.llm import LLM_VARIANTS
+
+    mt = build_prompt(UTTS, EN, "kn", version="extract.v2")
+    assert (
+        "Kannada" in mt.prompt and "[1] S1" in mt.prompt and "{" not in mt.prompt.split("JSON")[0]
+    )
+    raw = {"summary": ["Talk about a report", " ", "Deadline Friday", 7], "action_items": []}
+    assert parse_response(raw, mt).summary == ["Talk about a report", "Deadline Friday", "7"]
+    assert LLM_VARIANTS["qwen3.8-27b"] == ("qwen3.8-27b", "extract.v1", False)  # v1 hash unchanged
+    assert LLM_VARIANTS["qwen3.8-27b-v2-think"][1:] == ("extract.v2", True)

@@ -180,6 +180,7 @@ class MeetingIntelDoc(StageDoc):
     action_items: list[ActionItem] = Field(default_factory=list)
     questions: list[Question] = Field(default_factory=list)
     disagreements: list[Disagreement] = Field(default_factory=list)
+    summary: list[str] = Field(default_factory=list)  # short English bullets (prompt v2+)
 
 
 STAGE_DOCS: dict[str, type[StageDoc]] = {

@@ -7,7 +7,6 @@ import time
 from collections.abc import Callable
 
 from bhashameet.meeting_intelligence.extract import (
-    PROMPT_VERSION,
     build_prompt,
     extract_json,
     parse_response,
@@ -33,7 +32,8 @@ def extract_meetings(
         if store.exists(sid, MeetingIntelDoc.stage) and not force:
             cached += 1
             continue
-        mt = build_prompt(utterances_for(sid), english_for(sid), row["lang"])
+        version = getattr(llm, "prompt_version", "extract.v1")
+        mt = build_prompt(utterances_for(sid), english_for(sid), row["lang"], version)
         t0 = time.perf_counter()
         raw_text, stats = llm.generate(mt.prompt)
         try:
@@ -55,6 +55,7 @@ def extract_meetings(
             action_items=parsed.action_items,
             questions=parsed.questions,
             disagreements=parsed.disagreements,
+            summary=parsed.summary,
         )
         store.write(doc)
         log = {
@@ -71,7 +72,8 @@ def extract_meetings(
         done += 1
     return {
         "model": llm.name,
-        "prompt": PROMPT_VERSION,
+        "prompt": getattr(llm, "prompt_version", "extract.v1"),
+        "thinking": getattr(llm, "thinking", False),
         "clips_done": done,
         "clips_cached": cached,
         "json_failures": failed,

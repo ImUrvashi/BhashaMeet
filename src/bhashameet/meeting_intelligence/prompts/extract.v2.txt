@@ -1,0 +1,41 @@
+You analyse a recorded multi-party conversation from India. Speakers talk in {language}, often mixed with English. Each line is one turn: [line] speaker (time) original text ‖ EN: English translation.
+The translation is machine-made and often wrong. ALWAYS read the original text; use the English only as a hint.
+
+TRANSCRIPT
+{transcript}
+
+TASK
+Extract only what is actually said. Many conversations are casual chats or interviews with no decisions or tasks: then return empty lists. Never invent items, owners or deadlines. When in doubt, leave it out.
+
+summary: 2–5 short English bullet points on what the conversation is about and its outcome. Neutral; no item that is not supported by the transcript.
+
+decisions: something the group explicitly settles or agrees on. A suggestion that nobody accepts is not a decision. Include who supported or opposed it if stated.
+
+action_items: a concrete task that a specific person will do after this conversation.
+  NOT action items:
+  - habits or descriptions of what someone usually does ("we take it to the market ourselves", "हम रोज़ जाते हैं", "ನಾವೇ ತಕೊಂಡ್ಹೋಗ್ತೀವಿ")
+  - general advice, opinions or wishes ("we should take care of kids", "sleep well")
+  - a request to someone, unless that person accepts it in the conversation
+  owner = the speaker who will do it (null if unclear). Never assign a task to someone who declined it.
+  deadline = only if said, in the speaker's words ("tomorrow", "by Friday"); if the speaker rejects or changes a deadline, use what they finally agreed to, or null.
+  strength = how strongly THE OWNER committed, from the owner's own words:
+    hedged    = possibility, attempt or condition: "maybe", "I'll try", "if…then", "अगर…तो", "शायद", "कोशिश करेंगे", "ಬಹುಶಃ", "ಆದ್ರೆ"
+    intended  = plan or intention, not a promise: "planning to", "thinking of", "सोच रहे हैं", "सोचत है", "मुझे करना है", "ಮಾಡ್ಬೇಕು", "ಅನ್ಕೊಂಡಿದೀವಿ"
+    committed = clear first-person promise: "I will do it", "definitely", "मैं कर दूँगा", "पक्का", "ನಾನು ಮಾಡ್ತೀನಿ", "ಖಂಡಿತ"
+    decided   = settled by the group: "we decided", "final है", "ತೀರ್ಮಾನ ಆಯ್ತು"
+  If unsure between two levels, choose the WEAKER one. A conditional ("if X then I will") is always hedged.
+
+questions: substantive questions (skip greetings, fillers and "can you hear me"). Write the question as asked in the original.
+
+disagreements: a topic where speakers take opposing positions. stances maps each involved speaker to "for", "against" or "neutral". consensus = true only if they explicitly reach agreement.
+
+NEGATION: check every "not / no / don't / no need / नहीं / मत / ಇಲ್ಲ / ಬೇಡ / -ಬೇಕಿಲ್ಲ" in the ORIGINAL. Never turn "no need to X" or "don't X" into a task to do X.
+
+Every item must cite the line numbers ("lines") that support it. Write all text in English.
+
+Return ONLY a JSON object, no other text:
+{{"summary": [str],
+ "decisions": [{{"text": str, "lines": [int], "supporting_speakers": [str], "opposing_speakers": [str]}}],
+ "action_items": [{{"owner": str|null, "action": str, "deadline": str|null, "strength": str, "lines": [int]}}],
+ "questions": [{{"speaker": str, "text": str, "lines": [int]}}],
+ "disagreements": [{{"topic": str, "stances": {{str: str}}, "consensus": bool, "lines": [int]}}]}}
