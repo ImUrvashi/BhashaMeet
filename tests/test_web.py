@@ -27,7 +27,7 @@ def test_index_served(client):
 
 def test_meetings_list(client):
     j = client.get("/api/meetings").json()
-    assert len(j["meetings"]) == 36
+    assert sum(not m["upload"] for m in j["meetings"]) == 36  # dev split; uploads come on top
     assert {p["key"] for p in j["pipelines"]} == {"system", "gold"}
     assert "indic-translate-ctx8" in {t["key"] for t in j["translators"]}
 

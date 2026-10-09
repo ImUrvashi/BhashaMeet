@@ -296,6 +296,9 @@ def _ts(t: float) -> str:
     return f"{int(t // 60):02d}:{int(t % 60):02d}"
 
 
+SECTIONS = ("decisions", "actions", "questions", "disagreements")
+
+
 def build_minutes(view: MeetingView, intel: dict | None, warnings: list[dict] | None) -> str:
     """Meeting minutes as Markdown: summary, decisions, action items, questions, disagreements,
     and translation warnings, each with the timestamps of the turns it comes from."""
@@ -322,6 +325,11 @@ def build_minutes(view: MeetingView, intel: dict | None, warnings: list[dict] | 
         return "\n".join(
             out + ["_Meeting intelligence has not been extracted for this meeting._", ""]
         )
+
+    def first(item: dict) -> float:
+        return min((start[i] for i in item["ids"] if i in start), default=float("inf"))
+
+    intel = {k: sorted(v, key=first) if k in SECTIONS else v for k, v in intel.items()}
 
     def section(title: str, lines: list[str], empty: str) -> None:
         out.extend([f"## {title}", ""] + (lines or [f"_{empty}_"]) + [""])
@@ -366,6 +374,7 @@ def build_minutes(view: MeetingView, intel: dict | None, warnings: list[dict] | 
         "No disagreements.",
     )
     if warnings:
+        warnings = sorted(warnings, key=lambda w: start.get(w["id"], float("inf")))
         section(
             "Translation warnings",
             [f"- **{w['kind']}**: {w['message']}{at([w['id']])}" for w in warnings],
