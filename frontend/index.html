@@ -280,6 +280,63 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1
 .kbd div { display: flex; align-items: center; gap: 4px; }
 kbd { font: 500 11px var(--font); min-width: 20px; text-align: center; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2); }
 
+/* uploads: library button, job cards, dialog */
+.lib-title { align-items: center; }
+.lib-title .name { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.btn.sm { height: 28px; padding: 0 10px; font-size: 12px; }
+.btn.primary { background: var(--accent); border-color: transparent; color: #fff; box-shadow: none; }
+:root[data-theme="dark"] .btn.primary { color: #0f1020; }
+.btn.primary svg { color: currentColor; }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.ghost { background: none; box-shadow: none; border-color: transparent; color: var(--text-2); }
+.btn.ghost:hover { background: var(--hover); }
+.segmented button:disabled { opacity: .45; cursor: not-allowed; }
+.segmented button:disabled:hover { color: var(--text-3); }
+.select:disabled { opacity: .55; cursor: not-allowed; }
+.lib-group { font-size: 11.5px; font-weight: 600; color: var(--text-3); letter-spacing: .02em; padding: 12px 12px 4px; }
+.m-card .t .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.jobs { padding: 2px var(--s3) var(--s3); display: grid; gap: var(--s2); max-height: 45vh; overflow-y: auto; flex: 0 0 auto; }
+.job { background: var(--surface); border-radius: var(--r-md); box-shadow: 0 0 0 1px var(--border), var(--shadow-sm); padding: 10px 12px; display: grid; gap: 8px; font-size: 12px; }
+.job-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.job-name { font-weight: 500; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.job-x { width: 22px; height: 22px; border: 0; background: none; border-radius: 6px; color: var(--text-3); display: grid; place-items: center; }
+.job-x:hover { background: var(--hover); color: var(--text); }
+.job-meta { color: var(--text-3); display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.job .ico { display: grid; place-items: center; width: 16px; height: 16px; }
+.job.running .ico { color: var(--accent); } .job.done .ico { color: var(--good); } .job.failed .ico { color: var(--bad); }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.steps i { height: 4px; border-radius: 2px; background: var(--track); }
+.steps i.done { background: var(--accent); }
+.steps i.cur { background: color-mix(in srgb, var(--accent) 45%, var(--track)); animation: pulse 1.6s infinite; }
+.step-label { color: var(--text-2); font-weight: 500; }
+.job details { font-size: 12px; }
+.job summary { cursor: pointer; color: var(--b-against); font-weight: 500; }
+.job pre { margin: 6px 0 0; padding: 8px; max-height: 132px; overflow: auto; white-space: pre-wrap; word-break: break-word; font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--surface-2); border-radius: 6px; color: var(--text-2); }
+dialog.modal { width: min(460px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); }
+dialog.modal::backdrop { background: rgba(10,10,14,.4); }
+.dlg-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 0; }
+.dlg-head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.dlg-body { padding: 16px 20px; display: grid; gap: 16px; }
+.dlg-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 16px; border-top: 1px solid var(--border); }
+.drop { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 22px 16px; border: 1.5px dashed var(--border-strong); border-radius: var(--r-lg); cursor: pointer;
+  color: var(--text-3); font-size: 12.5px; transition: border-color .15s, background .15s; }
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.drop .big { color: var(--text); font-size: 13.5px; font-weight: 500; }
+.drop .big b { color: var(--accent-text); font-weight: 600; }
+:root[data-theme="light"] .drop .big b { color: var(--accent); }
+.drop.has { border-style: solid; }
+.fld { display: grid; gap: 8px; }
+.fld > span { font-size: 12.5px; font-weight: 500; color: var(--text-2); }
+.alert { padding: 10px 12px; border-radius: var(--r-md); background: var(--b-against-bg); color: var(--b-against); font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; }
+.prog { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.prog i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.prog-row { display: grid; gap: 6px; font-size: 12px; color: var(--text-3); }
+
 /* skeleton */
 .skel { background: linear-gradient(90deg, var(--surface-3) 25%, var(--surface-2) 50%, var(--surface-3) 75%); background-size: 200% 100%;
   animation: sh 1.2s infinite; border-radius: 6px; }
@@ -330,7 +387,8 @@ kbd { font: 500 11px var(--font); min-width: 20px; text-align: center; padding: 
     <!-- ============ library ============ -->
     <aside class="library" aria-label="Meetings">
       <div class="lib-head">
-        <div class="lib-title"><span>Meetings</span><span class="muted num" id="lib-count"></span></div>
+        <div class="lib-title"><span class="name">Meetings <span class="muted num" id="lib-count"></span></span>
+          <button class="btn sm" id="up-open" title="Upload recording" aria-label="Upload recording"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Upload</button></div>
         <input class="input search-icon" id="lib-search" placeholder="Search meetings" aria-label="Search meetings">
         <div class="segmented full" role="group" aria-label="Language" id="f-lang">
           <button data-v="all" aria-pressed="true">All</button><button data-v="hi">Hindi</button><button data-v="kn">Kannada</button>
@@ -339,6 +397,7 @@ kbd { font: 500 11px var(--font); min-width: 20px; text-align: center; padding: 
           <button data-v="all" aria-pressed="true">All</button><button data-v="nf">Meeting</button><button data-v="ff">Far-field</button><button data-v="itw">Wild</button>
         </div>
       </div>
+      <div class="jobs" id="jobs" hidden></div>
       <nav class="lib-list" id="lib-list"></nav>
     </aside>
 
@@ -402,8 +461,8 @@ kbd { font: 500 11px var(--font); min-width: 20px; text-align: center; padding: 
       <section class="section"><h3>Overview</h3><div class="stat-grid" id="stats"></div></section>
       <section class="section"><h3>Speakers</h3><div id="spk-list"></div></section>
       <section class="section"><h3>Language mix</h3><div id="mix"></div></section>
-      <section class="section"><h3>Pipeline quality</h3><div class="stat-grid" id="quality"></div>
-        <p class="fine">Errors of the automatic pipeline on this meeting, against human references. Lower is better.</p></section>
+      <section class="section"><h3>Pipeline quality</h3><div class="stat-grid" id="quality"></div><div id="quality-none"></div>
+        <p class="fine" id="quality-note">Errors of the automatic pipeline on this meeting, against human references. Lower is better.</p></section>
       <section class="section"><h3>Shortcuts</h3>
         <div class="kbd"><div><kbd>Space</kbd>&nbsp;play / pause</div><div><kbd>←</kbd><kbd>→</kbd>&nbsp;skip 5 s</div><div>Click a turn or the timeline to jump.</div></div></section>
     </aside>
@@ -411,11 +470,38 @@ kbd { font: 500 11px var(--font); min-width: 20px; text-align: center; padding: 
   </div>
 </div>
 
+<dialog class="modal" id="up-dialog" aria-labelledby="up-title">
+  <form method="dialog" id="up-form">
+    <div class="dlg-head"><h2 id="up-title">Upload recording</h2>
+      <button type="button" class="job-x" id="up-close" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="dlg-body">
+      <label class="drop" id="up-drop">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="big" id="up-file-label"><b>Choose a file</b> or drop it here</span>
+        <span id="up-file-hint">WAV, MP3, M4A, OGG, OPUS, FLAC, WEBM, MP4 or AAC · up to 1 GB</span>
+        <input type="file" class="sr" id="up-file" accept=".wav,.mp3,.m4a,.ogg,.opus,.flac,.webm,.mp4,.aac,audio/*,video/mp4,video/webm">
+      </label>
+      <div class="fld"><span id="up-lang-label">Spoken language</span>
+        <span class="segmented full" role="group" aria-labelledby="up-lang-label" id="up-lang">
+          <button type="button" data-v="hi" aria-pressed="false">Hindi</button><button type="button" data-v="kn" aria-pressed="false">Kannada</button>
+        </span></div>
+      <div class="prog-row" id="up-prog" hidden><div class="prog"><i id="up-bar"></i></div><span class="num" id="up-prog-text"></span></div>
+      <div class="alert" id="up-error" role="alert" hidden></div>
+      <p class="fine" style="margin:0">Processing runs diarization, transcription, translation and meeting intelligence. It usually takes 10–20 minutes; one recording is processed at a time.</p>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn ghost" id="up-cancel">Cancel</button>
+      <button type="submit" class="btn primary" id="up-start" disabled>Start processing</button>
+    </div>
+  </form>
+</dialog>
+
 <script>
 "use strict";
 const PALETTE = ["#6366f1", "#0ea5e9", "#f59e0b", "#ec4899", "#10b981", "#8b5cf6", "#ef4444", "#14b8a6", "#84cc16"];
 const LANG = { hi: "Hindi", kn: "Kannada", "hi-en": "Hindi + English", "kn-en": "Kannada + English" };
-const COND = { nf: "Online meeting", ff: "Far-field room", itw: "In the wild" };
+const COND = { nf: "Online meeting", ff: "Far-field room", itw: "In the wild", upload: "Uploaded recording" };
+const CTX8 = "indic-translate-ctx8";  // the only translation stored for uploads
 const ICON = {  // constant SVG strings only
   info: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
   play: '<svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4v16l14-8z"/></svg>',
@@ -433,7 +519,10 @@ const store = { get: (k, d) => { try { return localStorage.getItem(k) ?? d; } ca
 
 const state = { meetings: [], filter: { lang: "all", cond: "all", q: "" }, id: null,
   pipeline: store.get("bm-pipeline", "system"), translator: store.get("bm-translator", "indic-translate-ctx8"),
-  data: null, hidden: new Set(), query: "", follow: true, lastKey: "" };
+  data: null, hidden: new Set(), query: "", follow: true, lastKey: "", up: false };
+// Uploads have only the automatic transcript and the ctx8 translation; the user's choice is kept for dataset meetings.
+const eff = () => (state.up ? { pipeline: "system", translator: CTX8 } : { pipeline: state.pipeline, translator: state.translator });
+const metaOf = (id) => state.meetings.find((m) => m.id === id) || {};
 const audio = $("audio"), list = $("transcript");
 
 /* ---------------- theme ---------------- */
@@ -467,16 +556,24 @@ function segmented(node, onPick) {
 function renderLibrary() {
   const { lang, cond, q } = state.filter;
   const items = state.meetings.filter((m) => (lang === "all" || m.lang === lang) && (cond === "all" || m.condition === cond)
-    && (!q || m.id.includes(q) || (LANG[m.lang] || "").toLowerCase().includes(q) || COND[m.condition].toLowerCase().includes(q)));
+    && (!q || m.id.includes(q) || (m.file || "").toLowerCase().includes(q) || (LANG[m.lang] || "").toLowerCase().includes(q)
+        || (COND[m.condition] || "").toLowerCase().includes(q)));
   $("lib-count").textContent = `${items.length} of ${state.meetings.length}`;
   const nav = $("lib-list"); nav.replaceChildren();
   if (!items.length) { nav.append(el("div", "empty", "No meetings match.")); return; }
-  for (const m of items) {
+  const ups = items.filter((m) => m.upload), rest = items.filter((m) => !m.upload);
+  const card = (m) => {
     const b = el("button", "m-card"); b.setAttribute("aria-current", m.id === state.id);
-    const t = el("div", "t"); t.append(el("span", "", `${LANG[m.lang]} · ${COND[m.condition]}`), el("span", "muted num", fmt(m.duration)));
-    const s = el("div", "s num", `${m.id} · ${m.speakers} speakers · ${Math.round(100 * m.english)}% EN`);
-    b.append(t, s); b.onclick = () => { main.classList.remove("lib-open"); openMeeting(m.id); }; nav.append(b);
-  }
+    const t = el("div", "t"); t.append(el("span", "name", m.upload ? (m.file || m.id) : `${LANG[m.lang]} · ${COND[m.condition]}`), el("span", "muted num", fmt(m.duration)));
+    const bits = m.upload ? [LANG[m.lang] || m.lang, m.id] : [m.id];
+    if (m.speakers != null) bits.push(`${m.speakers} speakers`);
+    if (m.english != null) bits.push(`${Math.round(100 * m.english)}% EN`);
+    const s = el("div", "s num", bits.join(" · ")); if (m.upload) b.title = m.file || m.id;
+    b.append(t, s); b.onclick = () => { main.classList.remove("lib-open"); openMeeting(m.id); }; return b;
+  };
+  if (ups.length) { nav.append(el("div", "lib-group", "Uploaded")); ups.forEach((m) => nav.append(card(m))); }
+  if (ups.length && rest.length) nav.append(el("div", "lib-group", "Dataset"));
+  rest.forEach((m) => nav.append(card(m)));
   const cur = nav.querySelector('[aria-current="true"]');
   if (cur) cur.scrollIntoView({ block: "nearest" });
 }
@@ -489,21 +586,33 @@ function renderOptions(pipelines, translators) {
   const p = $("opt-pipeline"); p.replaceChildren();
   for (const x of pipelines) {
     const b = el("button", "", x.key === "system" ? "Automatic" : "Human (gold)");
-    b.dataset.v = x.key; b.title = x.label; b.setAttribute("aria-pressed", x.key === state.pipeline); p.append(b);
+    b.dataset.v = x.key; b.title = b.dataset.title = x.label; b.setAttribute("aria-pressed", x.key === state.pipeline); p.append(b);
   }
   segmented(p, (v) => { state.pipeline = v; store.set("bm-pipeline", v); openMeeting(state.id, true); });
   const s = $("opt-translator"); s.replaceChildren();
   for (const x of translators) { const o = el("option", "", x.label); o.value = x.key; o.selected = x.key === state.translator; s.append(o); }
   s.onchange = () => { state.translator = s.value; store.set("bm-translator", s.value); openMeeting(state.id, true); };
+  syncOptions();
+}
+function syncOptions() {  // uploads: only the automatic transcript and ctx8 translation exist
+  const e = eff(), note = "Uploaded recordings have only the automatic transcript";
+  $("opt-pipeline").querySelectorAll("button").forEach((b) => {
+    const lock = state.up && b.dataset.v !== "system";
+    b.disabled = lock; b.title = lock ? note : b.dataset.title || "";
+    b.setAttribute("aria-pressed", b.dataset.v === e.pipeline);
+  });
+  const s = $("opt-translator"); s.disabled = state.up; s.value = e.translator;
+  s.title = state.up ? "Uploaded recordings have only the Indic-Translate (meeting context) translation" : "";
 }
 
 /* ---------------- meeting ---------------- */
 async function openMeeting(id, keepTime) {
   const t = keepTime ? audio.currentTime : 0, wasPlaying = keepTime && !audio.paused;
-  state.id = id; renderLibrary();
+  state.id = id; state.up = !!metaOf(id).upload || id.startsWith("upload_"); syncOptions(); renderLibrary();
   if (location.hash.slice(1) !== id) history.pushState(null, "", "#" + id);
   list.replaceChildren(el("div", "state", "Loading meeting…"));
-  const r = await fetch(`api/meeting/${encodeURIComponent(id)}?pipeline=${state.pipeline}&translator=${state.translator}`);
+  const e = eff();
+  const r = await fetch(`api/meeting/${encodeURIComponent(id)}?pipeline=${e.pipeline}&translator=${e.translator}`);
   if (!r.ok) { list.replaceChildren(el("div", "state", "Could not load this meeting.")); return; }
   const d = await r.json(); state.data = d; state.hidden.clear(); state.lastKey = "";
   if (!audio.src.endsWith(d.audio)) { audio.src = d.audio; }
@@ -513,16 +622,17 @@ async function openMeeting(id, keepTime) {
 }
 
 function renderHeader(d) {
-  $("m-title").textContent = `${LANG[d.lang]} meeting`;
+  const meta = metaOf(d.id), e = eff();
+  $("m-title").textContent = d.upload ? (meta.file || "Uploaded recording") : `${LANG[d.lang]} meeting`;
   const pills = $("m-pills"); pills.replaceChildren();
   const add = (txt, cls, dot) => { const p = el("span", "meta-item" + (cls ? " " + cls : "")); if (dot) p.append(el("span", "dot")); p.append(document.createTextNode(txt)); pills.append(p); };
-  add(COND[d.condition], "", true); add(fmt(d.duration), "num");
-  add(state.pipeline === "gold" ? `${d.speakers.length} speakers (human labels)` : `${d.speakers.length} speakers detected`);
+  add(d.upload ? `Uploaded · ${LANG[d.lang] || d.lang}` : COND[d.condition], "", true); add(fmt(d.duration), "num");
+  add(e.pipeline === "gold" ? `${d.speakers.length} speakers (human labels)` : `${d.speakers.length} speakers detected`);
   add(d.id, "id");
   const dl = $("dl-minutes");
-  dl.href = `api/meeting/${encodeURIComponent(d.id)}/minutes.md?pipeline=${encodeURIComponent(state.pipeline)}&translator=${encodeURIComponent(state.translator)}`;
+  dl.href = `api/meeting/${encodeURIComponent(d.id)}/minutes.md?pipeline=${encodeURIComponent(e.pipeline)}&translator=${encodeURIComponent(e.translator)}`;
   dl.setAttribute("download", `${d.id}-minutes.md`); dl.hidden = false;
-  document.title = `${LANG[d.lang]} meeting · ${d.id} — BhashaMeet`;
+  document.title = `${d.upload ? (meta.file || d.id) : LANG[d.lang] + " meeting · " + d.id} — BhashaMeet`;
 }
 
 function renderTimeline(d) {
@@ -552,11 +662,14 @@ function stat(k, v, h, help) {
 }
 function renderInsights(d) {
   const talkTotal = d.speakers.reduce((a, s) => a + (d.talk[s] || 0), 0) || 1;
+  const e = eff(), noRef = () => el("p", "fine", "No human reference for uploaded recordings.");
   $("stats").replaceChildren(stat("Duration", fmt(d.duration)), stat("Turns", String(d.utts.length)),
-    state.pipeline === "gold" ? stat("Speakers", String(d.speakers.length), "human labels")
-                              : stat("Speakers", `${d.speakers.length} / ${d.speakers_actual}`, "detected / actual"),
-    stat("English words", Math.round(100 * d.mix.english_words) + "%", "human transcript",
-      "Share of spoken words that are English. Taken from the human transcript, because the ASR writes English words in Indic script."));
+    e.pipeline === "gold" ? stat("Speakers", String(d.speakers.length), "human labels")
+      : d.speakers_actual == null ? stat("Speakers", String(d.speakers.length), "detected")
+      : stat("Speakers", `${d.speakers.length} / ${d.speakers_actual}`, "detected / actual"),
+    d.mix ? stat("English words", Math.round(100 * d.mix.english_words) + "%", "human transcript",
+      "Share of spoken words that are English. Taken from the human transcript, because the ASR writes English words in Indic script.")
+      : stat("Language", LANG[d.lang] || d.lang, "chosen at upload"));
   const sl = $("spk-list"); sl.replaceChildren();
   for (const s of [...d.speakers].sort((a, b) => (d.talk[b] || 0) - (d.talk[a] || 0))) {
     const row = el("div", "spk-row" + (state.hidden.has(s) ? " off" : "")); row.style.setProperty("--spk", color(s));
@@ -567,6 +680,10 @@ function renderInsights(d) {
     sl.append(row);
   }
   const mx = $("mix"); mx.replaceChildren();
+  const hasQ = d.metrics && (d.metrics.DER != null || d.metrics.cpWER != null);
+  $("quality").hidden = $("quality-note").hidden = !hasQ;
+  $("quality-none").replaceChildren(...(hasQ ? [] : [noRef()]));
+  if (!d.mix) { mx.append(noRef()); } else {
   const en = Math.round(100 * d.mix.english_words), native = 100 - en, bar = el("div", "mixbar");
   const a = el("i"); a.style.cssText = `width:${native}%;background:var(--accent)`;
   const b = el("i"); b.style.cssText = `width:${en}%;background:var(--warn)`;
@@ -575,7 +692,7 @@ function renderInsights(d) {
   for (const [txt, col] of [[`${LANG[d.lang]} ${native}%`, "var(--accent)"], [`English ${en}%`, "var(--warn)"]]) {
     const l = el("span", "num"); const sw = el("i"); sw.style.background = col; l.append(sw, document.createTextNode(txt)); lg.append(l);
   }
-  mx.append(bar, lg, el("p", "fine", `Share of spoken words. English appears in ${Math.round(100 * d.mix.turns_with_english)}% of turns (human transcript).`));
+  mx.append(bar, lg, el("p", "fine", `Share of spoken words. English appears in ${Math.round(100 * d.mix.turns_with_english)}% of turns (human transcript).`)); }
   $("quality").replaceChildren(
     stat("DER", pct(d.metrics.DER), "who spoke when", "Diarization error rate: share of time with the wrong or no speaker"),
     stat("cpWER", pct(d.metrics.cpWER), "who said what", "Speaker-attributed word error rate"));
@@ -662,7 +779,7 @@ function renderIntel(d) {
   const n = I.decisions.length + I.actions.length + I.questions.length + I.disagreements.length;
   $("intel-count").textContent = String(n);
   const note = el("div", "intel-note");
-  const nt = el("span", "", `Extracted automatically by ${I.model} from the ${state.pipeline === "gold" ? "human" : "automatic"} transcript and its English translation. Not yet human-verified — check the cited turns.`);
+  const nt = el("span", "", `Extracted automatically by ${I.model} from the ${eff().pipeline === "gold" ? "human" : "automatic"} transcript and its English translation. Not yet human-verified — check the cited turns.`);
   note.innerHTML = ICON.info; note.append(nt);
   box.append(note);
   const summary = Array.isArray(I.summary) ? I.summary.filter((x) => typeof x === "string" && x.trim()) : [];
@@ -731,11 +848,148 @@ function setFollow(on) { state.follow = on; $("follow").setAttribute("aria-press
 $("follow").onclick = () => setFollow(!state.follow);
 ["wheel", "touchmove"].forEach((ev) => list.addEventListener(ev, () => { if (!audio.paused) setFollow(false); }, { passive: true }));
 document.addEventListener("keydown", (e) => {
+  if ($("up-dialog").open) return;  // the dialog handles its own keys (Esc closes it)
   if (e.key === "Escape") { main.classList.remove("lib-open", "ins-open"); return; }
   if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
   if (e.code === "Space") { e.preventDefault(); $("play").click(); }
   else if (e.code === "ArrowRight") seek(audio.currentTime + 5);
   else if (e.code === "ArrowLeft") seek(audio.currentTime - 5);
+});
+
+/* ---------------- uploads + jobs ---------------- */
+const UP_EXT = [".wav", ".mp3", ".m4a", ".ogg", ".opus", ".flac", ".webm", ".mp4", ".aac"], UP_MAX_MB = 1024;
+const STAGES = [["diarization", "Diarization"], ["asr", "Transcription"], ["translation", "Translation"], ["intelligence", "Intelligence"]];
+const JOB_ICON = {
+  running: '<svg class="spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>',
+  done: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
+  failed: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>',
+  x: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+};
+const jobs = { list: [], known: new Map(), open: new Set(), timer: null,
+  dismissed: new Set((() => { try { return JSON.parse(store.get("bm-dismissed-jobs", "[]")); } catch (e) { return []; } })()) };
+const dur = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  return h ? `${h} h ${m} min` : m ? `${m} min ${s % 60} s` : `${s} s`; };
+const ago = (t) => { const s = Date.now() / 1000 - t; return s < 90 ? "just now" : s < 5400 ? `${Math.round(s / 60)} min ago`
+  : s < 129600 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} d ago`; };
+const stageIndex = (st) => STAGES.findIndex(([k]) => String(st || "").toLowerCase().startsWith(k));
+
+async function refreshMeetings() {
+  try { const r = await fetch("api/meetings"); if (!r.ok) return; const j = await r.json(); state.meetings = j.meetings; renderLibrary(); } catch (e) {}
+}
+async function pollJobs() {
+  clearTimeout(jobs.timer);
+  let j; try { const r = await fetch("api/jobs"); if (!r.ok) return; j = await r.json(); } catch (e) { return; }
+  const list = Array.isArray(j.jobs) ? j.jobs : [];
+  const finished = list.some((x) => jobs.known.get(x.id) === "running" && x.status !== "running");
+  jobs.known = new Map(list.map((x) => [x.id, x.status])); jobs.list = list;
+  if (finished) await refreshMeetings();
+  renderJobs();
+  if (list.some((x) => x.status === "running")) jobs.timer = setTimeout(pollJobs, 5000);
+}
+function dismissJob(id) { jobs.dismissed.add(id); store.set("bm-dismissed-jobs", JSON.stringify([...jobs.dismissed].slice(-50))); renderJobs(); }
+function renderJobs() {
+  const box = $("jobs"); box.replaceChildren();
+  const shown = jobs.list.filter((x) => !jobs.dismissed.has(x.id)).slice(0, 3);
+  box.hidden = !shown.length;
+  for (const x of shown) {
+    const st = ["running", "done", "failed"].includes(x.status) ? x.status : "running";
+    const c = el("div", "job " + st); c.dataset.id = x.id;
+    const ico = el("span", "ico"); ico.innerHTML = JOB_ICON[st];
+    const name = el("span", "job-name", x.file || x.id); name.title = x.file || x.id;
+    const close = el("button", "job-x"); close.innerHTML = JOB_ICON.x; close.setAttribute("aria-label", "Dismiss"); close.title = "Dismiss";
+    close.onclick = () => dismissJob(x.id);
+    const head = el("div", "job-head"); head.append(ico, name, close); c.append(head);
+    const metaRow = el("div", "job-meta");
+    if (st === "running") {
+      const i = stageIndex(x.stage), steps = el("div", "steps");
+      steps.setAttribute("role", "img");
+      steps.setAttribute("aria-label", i < 0 ? "Starting" : `Step ${i + 1} of 4: ${STAGES[i][1]}`);
+      STAGES.forEach((s, k) => { const b = el("i", k < i ? "done" : k === i ? "cur" : ""); b.title = s[1]; steps.append(b); });
+      c.append(steps);
+      const lab = el("span", "step-label", i < 0 ? "Starting…" : `${STAGES[i][1]} · ${i + 1}/4`);
+      const el2 = el("span", "num elapsed"); el2.dataset.started = x.started; el2.textContent = dur(Date.now() / 1000 - x.started);
+      metaRow.append(lab, el2);
+    } else if (st === "done") {
+      metaRow.append(el("span", "", `Ready · ${LANG[x.lang] || x.lang || ""} · ${ago(x.started)}`));
+      const open = el("button", "btn sm primary", "Open");
+      open.onclick = async () => { if (!state.meetings.some((m) => m.id === x.id)) await refreshMeetings(); openMeeting(x.id); main.classList.remove("lib-open"); };
+      metaRow.append(open);
+    } else {
+      metaRow.append(el("span", "", `Failed · ${x.stage && x.stage !== "starting" ? "during " + (STAGES[stageIndex(x.stage)] || [0, x.stage])[1].toLowerCase() + " · " : ""}${ago(x.started)}`));
+    }
+    c.append(metaRow);
+    if (st === "failed" && x.error) {
+      const det = el("details"); det.open = jobs.open.has(x.id);
+      det.ontoggle = () => (det.open ? jobs.open.add(x.id) : jobs.open.delete(x.id));
+      det.append(el("summary", "", "Show error"), el("pre", "", String(x.error))); c.append(det);
+    }
+    box.append(c);
+  }
+}
+setInterval(() => document.querySelectorAll("#jobs .elapsed").forEach((n) => (n.textContent = dur(Date.now() / 1000 - +n.dataset.started))), 1000);
+
+/* upload dialog */
+const up = { file: null, lang: null, xhr: null };
+const dlg = $("up-dialog");
+function upError(msg) { $("up-error").textContent = msg || ""; $("up-error").hidden = !msg; }
+function upValidate() { $("up-start").disabled = !(up.file && up.lang) || !!up.xhr; }
+function upSetFile(f) {
+  upError("");
+  if (!f) return;
+  const ext = (f.name.match(/\.[^.]+$/) || [""])[0].toLowerCase();
+  if (!UP_EXT.includes(ext)) { up.file = null; upError(`Unsupported file type ${ext || "(none)"}. Use ${UP_EXT.join(" ")}.`); }
+  else if (f.size > UP_MAX_MB * 2 ** 20) { up.file = null; upError(`This file is ${(f.size / 2 ** 20).toFixed(0)} MB; the limit is ${UP_MAX_MB} MB.`); }
+  else up.file = f;
+  const lab = $("up-file-label"); lab.replaceChildren();
+  if (up.file) { lab.textContent = up.file.name; $("up-file-hint").textContent = `${(up.file.size / 2 ** 20).toFixed(1)} MB · click to choose another file`; $("up-drop").classList.add("has"); }
+  else { lab.append(el("b", "", "Choose a file"), document.createTextNode(" or drop it here")); $("up-drop").classList.remove("has"); }
+  upValidate();
+}
+function upReset() {
+  up.file = null; up.lang = null; up.xhr = null; $("up-file").value = ""; upSetFile(null); upError("");
+  $("up-file-label").replaceChildren(el("b", "", "Choose a file"), document.createTextNode(" or drop it here"));
+  $("up-file-hint").textContent = "WAV, MP3, M4A, OGG, OPUS, FLAC, WEBM, MP4 or AAC · up to 1 GB"; $("up-drop").classList.remove("has");
+  $("up-lang").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+  $("up-prog").hidden = true; $("up-bar").style.width = "0"; $("up-start").textContent = "Start processing"; upValidate();
+}
+$("up-open").onclick = () => { if (!up.xhr) upReset(); dlg.showModal(); };
+const upClose = () => { if (up.xhr) { up.xhr.abort(); } dlg.close(); };
+$("up-close").onclick = $("up-cancel").onclick = upClose;
+dlg.addEventListener("cancel", () => { if (up.xhr) up.xhr.abort(); });
+$("up-file").onchange = (e) => upSetFile(e.target.files[0]);
+segmented($("up-lang"), (v) => { up.lang = v; upValidate(); });
+const drop = $("up-drop");
+["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", (e) => upSetFile(e.dataTransfer.files[0]));
+$("up-form").addEventListener("submit", (e) => {
+  e.preventDefault(); if (!up.file || !up.lang || up.xhr) return;
+  upError("");
+  const fd = new FormData(); fd.append("file", up.file); fd.append("lang", up.lang);
+  const xhr = new XMLHttpRequest(); up.xhr = xhr; upValidate();
+  $("up-prog").hidden = false; $("up-start").textContent = "Uploading…";
+  const total = up.file.size;
+  xhr.upload.onprogress = (ev) => {
+    const n = ev.lengthComputable ? ev.loaded / ev.total : 0;
+    $("up-bar").style.width = (100 * n) + "%";
+    $("up-prog-text").textContent = `${(n * total / 2 ** 20).toFixed(1)} of ${(total / 2 ** 20).toFixed(1)} MB · ${Math.round(100 * n)}%`;
+  };
+  const done = (msg) => { up.xhr = null; $("up-start").textContent = "Start processing"; if (msg) { $("up-prog").hidden = true; upError(msg); } upValidate(); };
+  xhr.onload = () => {
+    let body = null; try { body = JSON.parse(xhr.responseText); } catch (err) {}
+    const detail = body && typeof body.detail === "string" ? body.detail : "";
+    if (xhr.status === 202 && body && body.id) {
+      done(); dlg.close();
+      jobs.list = [body, ...jobs.list.filter((x) => x.id !== body.id)]; jobs.known.set(body.id, "running"); jobs.dismissed.delete(body.id);
+      renderJobs(); clearTimeout(jobs.timer); jobs.timer = setTimeout(pollJobs, 5000); upReset();
+    } else if (xhr.status === 409) done(detail || "Another recording is still being processed. Try again when it has finished.");
+    else if (xhr.status === 413) done(detail || `The file is too large (limit ${UP_MAX_MB} MB).`);
+    else if (xhr.status === 400) done(detail || "The server rejected this upload.");
+    else done(detail || `Upload failed (HTTP ${xhr.status}).`);
+  };
+  xhr.onerror = () => done("Network error: the upload did not reach the server.");
+  xhr.onabort = () => done("");
+  xhr.open("POST", "api/upload"); xhr.send(fd);
 });
 
 /* ---------------- boot ---------------- */
@@ -749,6 +1003,7 @@ window.addEventListener("hashchange", () => {  // back/forward or an edited link
   const fromHash = decodeURIComponent(location.hash.slice(1));
   const first = state.meetings.find((m) => m.id === fromHash) || state.meetings.find((m) => m.condition === "nf") || state.meetings[0];
   openMeeting(first.id);
+  pollJobs();
 })();
 </script>
 </body>
