@@ -469,6 +469,26 @@ def _cmd_serve(args: argparse.Namespace) -> None:
     uvicorn.run("bhashameet.web:app", host=args.host, port=args.port, log_level="warning")
 
 
+def _cmd_run(args: argparse.Namespace) -> None:
+    from bhashameet.meeting_view import INTEL_LLMS
+    from bhashameet.pipeline import run_meeting
+
+    if not args.audio.exists():
+        raise SystemExit(f"no such file: {args.audio}")
+    out = run_meeting(
+        args.audio,
+        args.lang,
+        args.llm or INTEL_LLMS[0],
+        out_dir=args.out,
+        device=args.device,
+        sample_id=args.id,
+        config=args.config,
+        extra=args.set,
+        force=args.force,
+    )
+    print(json.dumps(out))
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="bhashameet", description=__doc__)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
@@ -514,6 +534,15 @@ def main(argv: list[str] | None = None) -> None:
         if name == "score-mt":
             p.add_argument("--no-qe", action="store_true", help="skip CometKiwi (no GPU)")
         p.set_defaults(func=func)
+    run = sub.add_parser("run", help="run the full pipeline on a new recording (GPU)")
+    run.add_argument("audio", type=Path, help="any audio file ffmpeg can read")
+    run.add_argument("--lang", choices=["hi", "kn"], required=True, help="main language")
+    run.add_argument("--id", help="meeting id (default: upload_<file name>)")
+    run.add_argument("--llm", help="LLM variant (default: the one the UI shows)")
+    run.add_argument("--out", type=Path, help="output dir (default: $BHASHAMEET_DATA/uploads/out)")
+    run.add_argument("--device", default="cuda:0")
+    run.add_argument("--force", action="store_true", help="recompute cached stages")
+    run.set_defaults(func=_cmd_run)
     serve = sub.add_parser("serve", help="run the demo web UI (read-only, no GPU)")
     serve.add_argument("--host", default="0.0.0.0")
     serve.add_argument("--port", type=int, default=8765)

@@ -40,7 +40,7 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = ["pytest", "ruff", "httpx"]
 diar = ["pyannote.audio>=4"]
-app = ["starlette>=0.39", "uvicorn>=0.30"]  # demo web UI (bhashameet serve)
+app = ["starlette>=0.39", "uvicorn>=0.30", "python-multipart>=0.0.9"]  # demo web UI (bhashameet serve)
 llm = ["flash-linear-attention>=0.5"]  # fast Triton kernels for Qwen3.5/3.8 linear attention
 
 # IndicTrans2 and COMET need transformers<5, so they run in isolated envs: see envs/README.md

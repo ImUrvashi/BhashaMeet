@@ -64,3 +64,33 @@ def test_minutes_download(client):
     assert "text/markdown" in r.headers["content-type"]
     assert "attachment" in r.headers["content-disposition"]
     assert client.get("/api/meeting/nope/minutes.md").status_code == 404
+
+
+def test_upload_validation_and_job_status(client, tmp_path, monkeypatch):
+    import time
+
+    import bhashameet.web as web
+
+    monkeypatch.setenv("BHASHAMEET_DATA", str(tmp_path))
+    fake = tmp_path / "fake_run.sh"
+    fake.write_text('echo "[run] diarization ..."; echo "boom: no GPU" >&2; exit 2\n')
+    monkeypatch.setattr(web, "RUN_SCRIPT", fake)
+    files = {"file": ("My Meeting!.wav", b"RIFF0000", "audio/wav")}
+    assert client.post("/api/upload", data={"lang": "xx"}, files=files).status_code == 400
+    bad = {"file": ("notes.txt", b"x", "text/plain")}
+    assert client.post("/api/upload", data={"lang": "hi"}, files=bad).status_code == 400
+
+    r = client.post("/api/upload", data={"lang": "hi"}, files=files)
+    assert r.status_code == 202 and r.json()["id"] == "upload_my_meeting"
+    assert (tmp_path / "uploads/incoming/upload_my_meeting.wav").read_bytes() == b"RIFF0000"
+    for _ in range(50):
+        job = client.get("/api/jobs").json()["jobs"][0]
+        if job["status"] != "running":
+            break
+        time.sleep(0.1)
+    assert job["status"] == "failed" and job["stage"] == "diarization"
+    assert "boom" in job["error"]
+    # a second upload of the same name gets a fresh id; unfinished uploads are not listed
+    assert client.post("/api/upload", data={"lang": "kn"}, files=files).json()["id"].endswith("_2")
+    ids = {m["id"] for m in client.get("/api/meetings").json()["meetings"]}
+    assert not any(i.startswith("upload_") for i in ids)
