@@ -210,7 +210,10 @@ def language_mix(sample_id: str, data_root: Path) -> dict:
 
 INTEL_TRANSLATOR = "indic-translate-ctx8"
 # LLM variants to show, best first (the first one with stored output for a meeting is used).
-INTEL_LLMS = ("qwen3.8-27b",)
+INTEL_LLMS = ("qwen3.8-27b-v2", "qwen3.8-27b")
+# The guard has its own prompt (guard.v1), so it is stored under the base model whatever intel
+# variant is shown; the same loaded weights serve both.
+GUARD_LLM = "qwen3.8-27b"
 
 
 def _llm_store(view: MeetingView, llm: str) -> RunStore:
@@ -282,12 +285,11 @@ def load_warnings(view: MeetingView) -> list[dict] | None:
     """Misinterpretation Guard warnings for this meeting (None if the guard has not run)."""
     from bhashameet.schemas import GuardDoc
 
-    for llm in INTEL_LLMS:
-        store = _llm_store(view, llm)
-        if store.exists(view.sample_id, GuardDoc.stage):
-            doc = store.read(view.sample_id, GuardDoc)
-            return [{"id": w.utt_id, "kind": w.kind, "message": w.message} for w in doc.warnings]
-    return None
+    store = _llm_store(view, GUARD_LLM)
+    if not store.exists(view.sample_id, GuardDoc.stage):
+        return None
+    doc = store.read(view.sample_id, GuardDoc)
+    return [{"id": w.utt_id, "kind": w.kind, "message": w.message} for w in doc.warnings]
 
 
 def _ts(t: float) -> str:

@@ -21,6 +21,7 @@ from pathlib import Path
 import soundfile as sf
 
 from bhashameet.config import Config, load_config
+from bhashameet.meeting_view import GUARD_LLM
 from bhashameet.store import RunStore
 
 DIARIZER, ASR, TRANSLATOR = (
@@ -126,6 +127,7 @@ def run_meeting(
     asr_store = RunStore(runs, cfg.upstream("translation", "llm").hash())
     mt_store = RunStore(runs, cfg.upstream("llm").hash())
     llm_store = RunStore(runs, cfg.hash())
+    guard_store = RunStore(runs, pipeline_config(GUARD_LLM, config, extra).hash())
     timing: dict[str, float] = {}
 
     def stage(name: str, fn) -> None:
@@ -173,7 +175,7 @@ def run_meeting(
     def llm_stages() -> None:
         model = LocalLLM(llm)
         extract_meetings(model, rows, utterances_for, english_for, llm_store, force=force)
-        guard_meetings(model, rows, utterances_for, english_for, llm_store, force=force)
+        guard_meetings(model, rows, utterances_for, english_for, guard_store, force=force)
 
     stage("intelligence + guard", llm_stages)
     timing["total"] = round(time.perf_counter() - t_all, 1)

@@ -1,0 +1,21 @@
+{
+ "what": "Prompt v1 vs v2 for meeting intelligence, dev split, human transcript, blind review",
+ "model": "Qwen/Qwen3.8-27B @ 1d4bf0f2, greedy",
+ "runs": {"v1": "d28abfb7ea12 (extract.v1)", "v2": "6cba345e64b1 (extract.v2, + summary)"},
+ "v2_reliability": {"json_failures": 0, "meetings": 36, "seconds_total": 2412, "prompt_tokens": 296897, "output_tokens": 20518},
+ "review": {
+  "method": "all action items and decisions of both variants pooled and shuffled (seed 42), variant hidden; one independent LLM annotator judged each against the ORIGINAL-language context using the annotation guidelines; verdict correct / partial (wrong strength, owner or deadline) / wrong; recall = distinct real tasks (not wrong, by task key) found, out of the union found by either variant",
+  "caveat": "single non-native annotator, small n; indicative only. A native-speaker review is still open.",
+  "action_items": {
+   "v1": {"n": 31, "correct": 11, "partial": 7, "wrong": 13, "precision_not_wrong": 0.58, "recall_real_tasks": "18/19", "strength_inflated": 5},
+   "v2": {"n": 15, "correct": 9, "partial": 2, "wrong": 4, "precision_not_wrong": 0.73, "recall_real_tasks": "11/19", "strength_inflated": 2}
+  },
+  "decisions": {
+   "v1": {"n": 6, "correct": 4, "partial": 1, "wrong": 1, "recall": "5/7"},
+   "v2": {"n": 8, "correct": 5, "partial": 1, "wrong": 2, "recall": "6/7"}
+  },
+  "note_vs_D32": "v1 earlier self-review: 17 correct / 7 partial / 7 wrong; the stricter blind annotator gives 11 / 7 / 13 (mostly unaccepted requests and advice counted as wrong)"
+ },
+ "thinking_mode": "v2-think abandoned: >45 min without finishing one 30-min meeting (HF generate, 2x A6000); impractical for the product",
+ "choice": "v2 as product default (fewer wrong tasks and inflated commitments, adds a summary); its lower recall (11/19 vs 18/19) is stated in the UI note and the docs"
+}
