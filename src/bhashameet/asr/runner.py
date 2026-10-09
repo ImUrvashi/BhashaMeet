@@ -16,6 +16,11 @@ from bhashameet.store import RunStore
 Span = tuple[str, str, float, float]  # (utt_id, speaker, start, end)
 
 MAX_CHUNK_S = 30.0  # longer diarization turns are split into equal chunks of at most this
+# Oracle (gold) segments are transcribed whole unless longer than this; then they are split into
+# equal chunks of at most MAX_INPUT_CHUNK_S and the texts joined. IndicConformer fails beyond
+# ~2 min (test clip hindi_038 has a 909 s reference segment); the longest dev segment is 86.5 s,
+# so dev results are unaffected.
+MAX_INPUT_S, MAX_INPUT_CHUNK_S = 120.0, 60.0
 
 
 def gold_spans(gold: RunStore, sample_id: str) -> list[Span]:
@@ -56,12 +61,25 @@ def transcribe_spans(
         assert sr == SAMPLE_RATE and wav.ndim == 1, (sid, sr, wav.shape)
         spans = spans_for(sid)
         segments = [wav[int(a * sr) : int(b * sr)] for _, _, a, b in spans]
-        nonempty = [i for i, s in enumerate(segments) if len(s) > 0]
+        pieces, owner = [], []  # model inputs and the segment each belongs to
+        for i, seg in enumerate(segments):
+            if not len(seg):
+                continue
+            n = (
+                max(1, math.ceil(len(seg) / sr / MAX_INPUT_CHUNK_S))
+                if len(seg) > MAX_INPUT_S * sr
+                else 1
+            )
+            step = math.ceil(len(seg) / n)
+            pieces += [seg[k * step : (k + 1) * step] for k in range(n)]
+            owner += [i] * n
         t0 = time.perf_counter()
-        texts = asr.transcribe([segments[i] for i in nonempty], row["lang"]) if nonempty else []
+        texts = asr.transcribe(pieces, row["lang"]) if pieces else []
         proc_s += time.perf_counter() - t0
         audio_s += sum(len(s) for s in segments) / sr
-        hyp_text = dict.fromkeys(range(len(segments)), "") | dict(zip(nonempty, texts, strict=True))
+        hyp_text = dict.fromkeys(range(len(segments)), "")
+        for i, text in zip(owner, texts, strict=True):
+            hyp_text[i] = f"{hyp_text[i]} {text}".strip()
         utterances = [
             Utterance(utt_id=uid, speaker=spk, start=a, end=b, lang=row["lang"], text=hyp_text[i])
             for i, (uid, spk, a, b) in enumerate(spans)
