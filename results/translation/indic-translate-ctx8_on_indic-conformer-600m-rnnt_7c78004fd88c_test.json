@@ -1,0 +1,155 @@
+{
+ "translation": "indic-translate-ctx8",
+ "source": "pyannote-community-1+indic-conformer-600m-rnnt",
+ "qe_model": "Unbabel/wmt22-cometkiwi-da",
+ "config_hash": "7c78004fd88c",
+ "split": "test",
+ "tables": {
+  "all": [
+   {
+    "qe": 0.7314,
+    "qe_lo": 0.7219,
+    "qe_hi": 0.7391,
+    "empty_out": 0.0002,
+    "untranslated": 0.0,
+    "looping": 0.0004,
+    "len_ratio": 1.2481,
+    "utterances": 16653,
+    "recordings": 92
+   }
+  ],
+  "clip_lang": [
+   {
+    "clip_lang": "hi",
+    "qe": 0.7491,
+    "qe_lo": 0.7415,
+    "qe_hi": 0.755,
+    "empty_out": 0.0004,
+    "untranslated": 0.0001,
+    "looping": 0.0002,
+    "len_ratio": 1.046,
+    "utterances": 8479,
+    "recordings": 46
+   },
+   {
+    "clip_lang": "kn",
+    "qe": 0.7131,
+    "qe_lo": 0.702,
+    "qe_hi": 0.7223,
+    "empty_out": 0.0,
+    "untranslated": 0.0,
+    "looping": 0.0005,
+    "len_ratio": 1.4579,
+    "utterances": 8174,
+    "recordings": 46
+   }
+  ],
+  "clip_lang+condition": [
+   {
+    "clip_lang": "hi",
+    "condition": "ff",
+    "qe": 0.7415,
+    "qe_lo": 0.7319,
+    "qe_hi": 0.7479,
+    "empty_out": 0.0,
+    "untranslated": 0.0001,
+    "looping": 0.0003,
+    "len_ratio": 1.0494,
+    "utterances": 3514,
+    "recordings": 17
+   },
+   {
+    "clip_lang": "hi",
+    "condition": "itw",
+    "qe": 0.746,
+    "qe_lo": 0.7168,
+    "qe_hi": 0.7689,
+    "empty_out": 0.0008,
+    "untranslated": 0.0001,
+    "looping": 0.0,
+    "len_ratio": 0.9895,
+    "utterances": 1273,
+    "recordings": 10
+   },
+   {
+    "clip_lang": "hi",
+    "condition": "nf",
+    "qe": 0.7573,
+    "qe_lo": 0.7519,
+    "qe_hi": 0.7599,
+    "empty_out": 0.0005,
+    "untranslated": 0.0,
+    "looping": 0.0003,
+    "len_ratio": 1.0621,
+    "utterances": 3692,
+    "recordings": 19
+   },
+   {
+    "clip_lang": "kn",
+    "condition": "ff",
+    "qe": 0.6979,
+    "qe_lo": 0.6847,
+    "qe_hi": 0.7126,
+    "empty_out": 0.0,
+    "untranslated": 0.0,
+    "looping": 0.0006,
+    "len_ratio": 1.5958,
+    "utterances": 1798,
+    "recordings": 13
+   },
+   {
+    "clip_lang": "kn",
+    "condition": "itw",
+    "qe": 0.7196,
+    "qe_lo": 0.7098,
+    "qe_hi": 0.7297,
+    "empty_out": 0.0,
+    "untranslated": 0.0,
+    "looping": 0.0005,
+    "len_ratio": 1.3784,
+    "utterances": 2156,
+    "recordings": 17
+   },
+   {
+    "clip_lang": "kn",
+    "condition": "nf",
+    "qe": 0.7162,
+    "qe_lo": 0.6966,
+    "qe_hi": 0.7283,
+    "empty_out": 0.0,
+    "untranslated": 0.0,
+    "looping": 0.0005,
+    "len_ratio": 1.4397,
+    "utterances": 4220,
+    "recordings": 16
+   }
+  ],
+  "lang": [
+   {
+    "lang": "hi",
+    "qe": 0.7491,
+    "qe_lo": 0.7415,
+    "qe_hi": 0.755,
+    "empty_out": 0.0004,
+    "untranslated": 0.0001,
+    "looping": 0.0002,
+    "len_ratio": 1.046,
+    "utterances": 8479,
+    "recordings": 46
+   },
+   {
+    "lang": "kn",
+    "qe": 0.7131,
+    "qe_lo": 0.702,
+    "qe_hi": 0.7223,
+    "empty_out": 0.0,
+    "untranslated": 0.0,
+    "looping": 0.0005,
+    "len_ratio": 1.4579,
+    "utterances": 8174,
+    "recordings": 46
+   }
+  ]
+ },
+ "utterance_scores": "/data/urvashib/bhashameet/runs/7c78004fd88c/mt_scores_test.jsonl"
+}

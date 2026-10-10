@@ -81,6 +81,7 @@ bootstrap CIs over recordings. All tables are in [`results/`](results/).
 | Diarization (pyannote, no oracle speaker count) | DER, collar 0 | 16.7 [11.4, 22.6] | 22.7 [18.0, 27.0] |
 | Speaker-attributed ASR (diarization → ASR) | cpWER | 42.2 [32.9, 54.0] | 46.4 [41.3, 51.9] |
 | Translation of the human transcript (Indic-Translate, meeting context) | CometKiwi QE ↑ | 0.738 [0.717, 0.766] | 0.762 [0.748, 0.774] |
+| Translation of the automatic transcript (diarization → ASR → ctx8) | CometKiwi QE ↑ | 0.723 [0.709, 0.738] | 0.731 [0.722, 0.739] |
 
 - **Dev → test:** the test split has more far-field Hindi rooms (WER 49.0) and more meetings with 6–9 speakers (DER 31.6), so DER and Hindi WER rise. Kannada is stable.
 - **Kannada:** CER is the fairer metric for agglutinative Kannada; WER overstates its errors.
