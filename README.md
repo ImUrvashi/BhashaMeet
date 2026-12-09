@@ -59,10 +59,6 @@ HF_HOME=/path/to/data/hf_cache uv run hf auth login   # read token; the scripts 
 
 IndicTrans2 and COMET run in separate environments, see [envs/README.md](envs/README.md). Pipeline design is in [architecture/README.md](architecture/README.md).
 
-## Acknowledgements
-
-Indic DiarBench (Sarvam AI, AI4Bharat), Indic-Translate (Bodhan AI, AI4Bharat), IndicTrans2 and IndicConformer (AI4Bharat, MIT), pyannote speaker-diarization-community-1 (CC BY 4.0), Qwen3.8-27B (Apache-2.0), CometKiwi (Unbabel, CC BY-NC-SA 4.0, research use).
-
 ## License
 
-Code is MIT ([LICENSE](LICENSE)). Models and data keep their own licenses, listed above.
+Code is MIT ([LICENSE](LICENSE)). Uses, under their own licenses: Indic DiarBench (Sarvam AI, AI4Bharat; CC BY 4.0), IndicConformer and IndicTrans2 (AI4Bharat; MIT), Indic-Translate (Bodhan AI, AI4Bharat; own license), pyannote community-1 (CC BY 4.0), Qwen3.8-27B (Apache-2.0), CometKiwi (Unbabel; CC BY-NC-SA 4.0, evaluation only).
