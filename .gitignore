@@ -22,7 +22,6 @@ runs/
 *.safetensors
 
 # Local tooling
-.claude/
 .vscode/
 .DS_Store
 
@@ -32,3 +31,6 @@ docs/
 # Default local work dir (when BHASHAMEET_DATA is unset)
 workdir/
 
+# Launch video projects (local only)
+brag-output/
+brag-walkthrough/
