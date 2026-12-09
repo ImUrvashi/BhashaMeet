@@ -384,9 +384,17 @@ def _cmd_score_mt(args: argparse.Namespace) -> None:
         "config_hash": cfg.hash(),
         "split": args.split,
         "tables": {k: v.round(4).to_dict("records") for k, v in tables.items()},
-        "utterance_scores": str(store.root / f"mt_scores_{args.split}.jsonl"),
+        # relative to $BHASHAMEET_DATA, so committed results hold no machine-specific paths
+        "utterance_scores": str(
+            (store.root / f"mt_scores_{args.split}.jsonl").relative_to(cfg.paths.data_root)
+        ),
     }
-    scores.to_json(result["utterance_scores"], orient="records", lines=True, force_ascii=False)
+    scores.to_json(
+        store.root / f"mt_scores_{args.split}.jsonl",
+        orient="records",
+        lines=True,
+        force_ascii=False,
+    )
     out.write_text(json.dumps(result, indent=1, ensure_ascii=False))
     for by in groupings:
         df = tables["+".join(by) or "all"]

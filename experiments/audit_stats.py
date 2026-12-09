@@ -349,7 +349,7 @@ report("corpus cpWER per language == sum of clip errors / sum of clip words", ok
 ok = n = 0
 for f in glob.glob("results/translation/*_dev.json"):
     j = json.load(open(f))
-    u = pd.read_json(j["utterance_scores"], lines=True)
+    u = pd.read_json(Path(os.environ["BHASHAMEET_DATA"]) / j["utterance_scores"], lines=True)
     tab = {r["clip_lang"]: r for r in j["tables"]["clip_lang"]}
     for lang, g in u.groupby("clip_lang"):
         n += 1

@@ -15,7 +15,7 @@ from bhashameet.meeting_view import (
     player_payload,
 )
 
-DATA = Path(os.environ.get("BHASHAMEET_DATA", "/data/urvashib/bhashameet"))
+DATA = Path(os.environ.get("BHASHAMEET_DATA", "workdir"))
 
 
 def test_speaker_names_by_first_appearance():

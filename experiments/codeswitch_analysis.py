@@ -98,7 +98,7 @@ def main() -> None:
     # MT: CometKiwi QE on gold-transcript input, both systems
     for f in sorted(glob.glob("results/translation/*_on_gold_*_dev.json")):
         res = json.load(open(f, encoding="utf-8"))
-        mt = pd.read_json(res["utterance_scores"], lines=True)
+        mt = pd.read_json(cfg.paths.data_root / res["utterance_scores"], lines=True)
         mt["mixed"] = mt.lang.str.contains("-")
         mt["bin"] = bin_words(mt.source.str.split().str.len())
         for lang in ("hi", "kn"):

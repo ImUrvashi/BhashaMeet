@@ -43,7 +43,7 @@ def test_words_split():
     assert words("हाँ, ठीक है।", "hi") == ["हां", "ठीक", "है"]
 
 
-REFS = Path(os.environ.get("BHASHAMEET_DATA", "/data/urvashib/bhashameet")) / "references"
+REFS = Path(os.environ.get("BHASHAMEET_DATA", "workdir")) / "references"
 
 
 @pytest.mark.skipif(not REFS.exists(), reason="DiarBench references not prepared")

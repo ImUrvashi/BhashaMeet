@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-DATA = Path(os.environ.get("BHASHAMEET_DATA", "/data/urvashib/bhashameet"))
+DATA = Path(os.environ.get("BHASHAMEET_DATA", "workdir"))
 pytestmark = pytest.mark.skipif(
     not (DATA / "runs").exists(), reason="pipeline outputs not available"
 )

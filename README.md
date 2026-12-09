@@ -47,11 +47,12 @@ Corpus-level scores with 95% bootstrap CIs over recordings. Full results are in 
 
 ## Running it
 
-Needs [uv](https://docs.astral.sh/uv/) and an NVIDIA GPU.
+Needs [uv](https://docs.astral.sh/uv/) and an NVIDIA GPU. Five of the models are gated on Hugging Face: accept their terms once on each model page ([pyannote community-1](https://huggingface.co/pyannote/speaker-diarization-community-1), [IndicConformer](https://huggingface.co/ai4bharat/indic-conformer-600m-multilingual), [Indic-Translate](https://huggingface.co/bodhan-ai/indic-translate), and for the baselines [IndicTrans2](https://huggingface.co/ai4bharat/indictrans2-indic-en-1B) and [CometKiwi](https://huggingface.co/Unbabel/wmt22-cometkiwi-da)), then log in.
 
 ```bash
 uv sync
 echo 'BHASHAMEET_DATA=/path/to/data' > .env
+HF_HOME=/path/to/data/hf_cache uv run hf auth login   # read token; the scripts look here
 ./scripts/ui.sh                                  # web app on port 8765
 ./scripts/run_meeting.sh meeting.mp3 --lang hi   # full pipeline on one recording
 ```
@@ -61,3 +62,7 @@ IndicTrans2 and COMET run in separate environments, see [envs/README.md](envs/RE
 ## Acknowledgements
 
 Indic DiarBench (Sarvam AI, AI4Bharat), Indic-Translate (Bodhan AI, AI4Bharat), IndicTrans2 and IndicConformer (AI4Bharat, MIT), pyannote speaker-diarization-community-1 (CC BY 4.0), Qwen3.8-27B (Apache-2.0), CometKiwi (Unbabel, CC BY-NC-SA 4.0, research use).
+
+## License
+
+Code is MIT ([LICENSE](LICENSE)). Models and data keep their own licenses, listed above.

@@ -175,5 +175,5 @@
    }
   ]
  },
- "utterance_scores": "/data/urvashib/bhashameet/runs/69654bdfa611/mt_scores_dev.jsonl"
+ "utterance_scores": "runs/69654bdfa611/mt_scores_dev.jsonl"
 }
