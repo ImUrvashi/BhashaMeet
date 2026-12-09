@@ -1,5 +1,7 @@
 # BhashaMeet
 
+![BhashaMeet: Hindi meeting with speaker timeline, bilingual transcript and per-meeting DER/cpWER](assets/ui.png)
+
 Speaker-aware meeting transcription, translation and minutes for Indian-language meetings (Hindi, Kannada, English and code-mixed speech).
 
 Given a meeting recording, BhashaMeet works out who spoke when, transcribes each turn, translates it to English using the surrounding conversation, and produces meeting minutes: a summary, decisions, action items (with owner and how firm the commitment is), open questions and disagreements. Every extracted item links back to the turns it came from. A separate check flags turns where the English translation may have changed a negation, hedge, number, date or name.
