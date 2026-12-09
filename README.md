@@ -2,16 +2,20 @@
 
 ![BhashaMeet: Hindi meeting with speaker timeline, bilingual transcript and per-meeting DER/cpWER](assets/ui.png)
 
-Speaker-aware meeting transcription, translation and minutes for Indian-language meetings (Hindi, Kannada, English and code-mixed speech).
+Speaker-aware meeting transcription, translation and minutes for Indian-language meetings (Hindi, Kannada, English and code-mixed speech). Runs fully locally on open models.
 
-Given a meeting recording, BhashaMeet works out who spoke when, transcribes each turn, translates it to English using the surrounding conversation, and produces meeting minutes: a summary, decisions, action items (with owner and how firm the commitment is), open questions and disagreements. Every extracted item links back to the turns it came from. A separate check flags turns where the English translation may have changed a negation, hedge, number, date or name.
+Given a recording, BhashaMeet works out who spoke when, transcribes each turn, translates it to English using the surrounding conversation, and writes minutes: a summary, decisions, action items (with owner and how firm the commitment is), open questions and disagreements. Every item links back to the turns it came from, and a separate check flags turns where the English may have flipped a negation, hedge, number, date or name.
 
-## What we did
+**On a held-out 15 h test set:** DER 22.7, cpWER 46.4, Kannada CER 31.9.
 
-- **Pipeline:** pyannote community-1 (diarization) → IndicConformer 600M (ASR) → Indic-Translate with 8 turns of speaker-tagged context → Qwen3.8-27B (minutes and translation check). Everything runs locally; each stage's output is cached by config hash.
-- **Translation check:** flags turns whose English may contradict the original. Caught, for example, a Kannada "no need to call in advance" translated as "I'll call you in advance".
+## What I built
+
+This is a solo project: I designed and built the pipeline, the evaluation and the web app.
+
+- **Pipeline:** pyannote community-1 (diarization) → IndicConformer 600M (ASR) → Indic-Translate with 8 turns of speaker-tagged context → Qwen3.8-27B (minutes and translation check). Every model is pinned to an exact version, and each stage's output is cached by config hash, so reruns are reproducible and different settings never overwrite each other.
+- **Translation check:** flags turns whose English may contradict the original. For example, it caught a Kannada "no need to call in advance" translated as "I'll call you in advance".
 - **Web app:** meeting library, recording upload, synced audio with a speaker timeline, bilingual transcript with warning chips, minutes view and Markdown export.
-- **Evaluation:** on Indic DiarBench (Hindi, Kannada), split by recording into dev (36 clips, 4.2 h, used for all design choices) and test (147 clips, 15 h, run once at the end).
+- **Evaluation:** on Indic DiarBench (Hindi, Kannada), split by recording into dev (36 clips, 4.2 h) and test (147 clips, 15 h). I made every design choice on dev and ran test once at the end. Baselines: Whisper large-v3, IndicTrans2, per-turn translation and a rule-based translation check. An [audit script](experiments/audit_stats.py) recomputes the reported numbers with independently written metric code.
 
 ## Results
 
@@ -27,20 +31,22 @@ Corpus-level scores with 95% bootstrap CIs over recordings. Full results are in 
 | Translation of reference transcript | CometKiwi ↑ | 0.738 [0.717, 0.766] | 0.762 [0.748, 0.774] |
 | Translation of automatic transcript | CometKiwi ↑ | 0.723 [0.709, 0.738] | 0.731 [0.722, 0.739] |
 
-- Test is harder than dev: more far-field Hindi rooms (WER 49.0) and more meetings with 6–9 speakers (DER 31.6). Kannada stays stable. For Kannada, CER is the fairer number since WER overcounts errors in agglutinative words.
-- Translating with meeting context beats translating each turn alone (CometKiwi +0.01; preferred 47 vs 26 in a blind pairwise comparison, p = 0.019). Code-mixing has no measurable effect on quality once turn length is controlled.
-- Minutes (dev, reference transcript): the default prompt (v2) produces fewer action items than v1 but with fewer errors, 27% wrong vs 42%, and fewer inflated commitments (2 vs 5), at the cost of recall (11/19 real tasks vs 18/19). On automatic transcripts about half of the questions and disagreements are lost.
-- Translation check (dev): flags 3.6% of turns, and 68% of flags are real meaning errors. A rule-based baseline flags 8.0% of turns at 35% precision.
+What I found:
+
+- **Test is harder than dev:** more far-field Hindi rooms (WER 49.0) and more meetings with 6–9 speakers (DER 31.6). Kannada stays stable; for Kannada, CER is the fairer number since WER overcounts errors in agglutinative words.
+- **Meeting context helps translation:** CometKiwi +0.01, and a blind panel of three LLM judges preferred the context version 47 vs 26 (p = 0.019). Code-mixing has no measurable effect once turn length is controlled.
+- **Minutes (dev, reference transcript):** the default prompt (v2) produces fewer action items than v1 but fewer are wrong (27% vs 42%) and fewer inflate a commitment (2 vs 5), at the cost of recall (11/19 real tasks vs 18/19). On automatic transcripts about half of the questions and disagreements are lost.
+- **Translation check (dev):** flags 3.6% of turns, and 68% of its flags are real meaning errors. A rule-based baseline flags 8.0% of turns at 35% precision.
 
 ## Limitations
 
-- Kannada ASR is still weak (WER ~59), and Hindi degrades badly in far-field rooms. Errors here propagate to everything downstream.
+- Kannada ASR is still weak (WER ~59), and Hindi degrades badly in far-field rooms. These errors propagate to everything downstream.
 - Diarization struggles with larger meetings (6+ speakers).
 - Translation quality is measured reference-free (CometKiwi), which cannot see ASR errors.
-- Reviews of the minutes and translation check were done by a single non-native reviewer, LLM-assisted, following written guidelines, on dev only. Treat those numbers as indicative.
+- The minutes and translation-check numbers come from an LLM annotator following written guidelines, on dev only, with no native-speaker review yet. Treat them as indicative.
 - Only Hindi and Kannada are evaluated. The LLM stage needs two 48 GB GPUs.
 
-## Future work
+## Next steps
 
 - Native-speaker annotation of minutes and translation warnings, and a reference-based translation test set.
 - Trace where commitments, hedges, negations and disagreements get lost across diarization → ASR → translation → minutes, and whether standard metrics notice.
@@ -57,6 +63,7 @@ echo 'BHASHAMEET_DATA=/path/to/data' > .env
 HF_HOME=/path/to/data/hf_cache uv run hf auth login   # read token; the scripts look here
 ./scripts/ui.sh                                  # web app on port 8765
 ./scripts/run_meeting.sh meeting.mp3 --lang hi   # full pipeline on one recording
+uv run pytest -q                                 # tests (data-dependent ones skip without data)
 ```
 
 IndicTrans2 and COMET run in separate environments, see [envs/README.md](envs/README.md). Pipeline design is in [architecture/README.md](architecture/README.md).
